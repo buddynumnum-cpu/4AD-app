@@ -7065,7 +7065,7 @@ function townHandle(d, h, b){
  if('xtown' in d){ townStep = 'sell'; K.store.set('townstep', townStep); setTimeout(()=>K.setView('shop'), 0); return null; }
  return undefined; }
 /* ---------- v8.8: Settings ---------- */
-let setOpen = false, mapAsk = false;
+let setOpen = false, mapAsk = false, newAsk = false;
 function setSeg(name, cur, opts){ return `<span class="sseg" role="group" aria-label="${name}">${opts.map(([v,l])=>`<button data-setk="${name}" data-setv="${v}" aria-pressed="${v===cur}">${l}</button>`).join('')}</span>`; }
 function setTog(k, on, label, sub, pg){ return `<div class="srow"><span class="stl">${label} ${pg?ref(pg,`p.${pg}`):''}<small>${sub}</small></span><span class="row"><button class="stog" role="switch" aria-checked="${on}" data-opt="${k}" aria-label="${esc(label)}"><i></i></button></span></div>`; }
 function settingsHTML(){ const o = OPT(), th = K.theme ? K.theme() : 'night', md = K.mode ? K.mode() : 'paper';
@@ -7083,6 +7083,8 @@ function settingsHTML(){ const o = OPT(), th = K.theme ? K.theme() : 'night', md
    <select data-housesel="stealth" aria-label="Elf and halfling Stealth" style="margin-top:8px">${[['class','Class pages (Elf +1, Halfling +L)'],['summary','p.78 summary (+½L)']].map(([k,l])=>`<option value="${k}"${(K.store.get('house',{}).stealth||'class')===k?' selected':''}>${l}</option>`).join('')}</select> ${ref(78,'p.78')}</div>
 </div>
   ${expHTML()}
+  <h3>Game</h3>
+  <div class="srow"><span class="stl">New game<small>Starts over with four new L1 heroes (warrior, cleric, rogue, wizard): the party, gold, gear, hirelings, map, tallies and log go. Settings, expansions, mods and your rulebook stay. Undo brings the old game back, but save a backup first to be safe.</small></span>${newAsk ? '<span class="row"><button class="btn sm redp solid" data-setnewok>Start over</button><button class="btn sm" data-setnewno>Keep playing</button></span>' : '<button class="btn sm redp" data-setnew>New game…</button>'}</div>
   <h3>Map</h3>
   <div class="srow"><span class="stl">Clear the map log<small>Removes every tile, door and walk-back from Explore. Party, gold and tallies stay. Undo can bring it back.</small></span>${mapAsk ? '<span class="row"><button class="btn sm redp solid" data-setmapok>Clear it</button><button class="btn sm" data-setmapno>Keep it</button></span>' : `<button class="btn sm redp" data-setmap ${(S.ex && S.ex.tiles && S.ex.tiles.length) ? '' : 'disabled'}>Clear…</button>`}</div>
   <h3>Save &amp; backup</h3>
@@ -7105,7 +7107,10 @@ function renderSettings(){ let el = $('setov');
 function bindSettings(el){
  el.addEventListener('click', e=>{ if(e.target===el){ setOpen = false; renderSettings(); return; }
   const b = e.target.closest('button'); if(!b || b.classList.contains('ref')) return; const d = b.dataset;
-  if('setx' in d){ setOpen = false; mapAsk = false; renderSettings(); return; }
+  if('setx' in d){ setOpen = false; mapAsk = false; newAsk = false; renderSettings(); return; }
+  if('setnew' in d){ newAsk = true; renderSettings(); return; }
+  if('setnewno' in d){ newAsk = false; renderSettings(); return; }
+  if('setnewok' in d){ newAsk = false; S = fresh(); fix(); HID = S.heroes[0].id; K.store.set('hid', HID); render(); commit('New game: four L1 heroes'); renderSettings(); return; }
   if('setmap' in d){ mapAsk = true; renderSettings(); return; }
   if('setmapno' in d){ mapAsk = false; renderSettings(); return; }
   if('setmapok' in d){ mapAsk = false; const X = xs(); X.tiles = []; X.cur = -1; X.back = undefined; X.walk = false; render(); commit('Cleared the map log'); renderSettings(); return; }
