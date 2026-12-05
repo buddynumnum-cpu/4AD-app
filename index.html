@@ -980,6 +980,8 @@ tr:first-child td{border-top:0}
 
 .shave{border:2px solid var(--hc,var(--rule));border-left-width:6px;padding:8px 12px;margin:10px 0}
 .shave h3{font:900 italic 20px var(--f-disp);text-transform:uppercase;margin:0 0 4px;color:var(--hct)}
+.shpack .lolbl{margin:10px 0 6px}.shslots{grid-template-columns:repeat(3,minmax(0,1fr))}.shslots .slot{padding:8px 10px}.shslots .slot.empty b{opacity:.5}.shslots .slot{width:100%!important;aspect-ratio:auto!important;max-width:none!important;justify-self:stretch!important;align-self:stretch;cursor:default;min-height:0}
+.shpack .lot{min-height:76px}.spanel{border-top:2px solid var(--rule);margin-top:10px;padding-top:8px}.spanel .row{flex-wrap:wrap;gap:6px;margin-top:6px}
 .sown.on{background:var(--paper2)}
 .eqb{display:inline-block;font:800 11px var(--f-disp);text-transform:uppercase;padding:1px 6px;margin-right:6px;background:var(--hc,var(--ink));color:#0B0B0C}
 
@@ -1621,6 +1623,7 @@ html.no-abyss a[href="#abyss"],html.no-abyss section#abyss{display:none}
 .moderr{color:var(--red,#E5484D)}
 .mroll{border-left:4px solid var(--ink);padding-left:10px}
 .mrh{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin-bottom:6px}
+.mdtab{width:100%;border-collapse:collapse;margin:4px 0 10px;font-size:15px}.mdtab th,.mdtab td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}.mdtab th{font:800 13px var(--f-disp);text-transform:uppercase;color:var(--ink2)}.mdtab td:first-child{white-space:nowrap;font-weight:700}
 .mtag{font:700 12px/1 var(--f-disp);text-transform:uppercase;padding:3px 6px;border:1.5px solid currentColor}
 
 .setb .row{flex-wrap:wrap}
@@ -2024,6 +2027,8 @@ html.no-abyss a[href="#abyss"],html.no-abyss section#abyss{display:none}
 .xda{font:700 22px var(--f-ui)}
 .xdoor.new{border-style:dashed;border-color:#F4C430}
 .xdoor.new .xds,.xdoor.new b,.xdoor.new .xda{color:#F4C430}
+.xdrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}.xdrow .xblk{min-height:58px;padding:0 16px}
+.xdoor.blk{border-style:dashed;border-color:var(--rule);cursor:default;opacity:.75}.xdoor.blk b{color:var(--ink2)}
 .xdoor.out{border-color:var(--ink)} .xdoor.out .xds{display:none}
 .xent{margin-top:12px}
 .xentb{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
@@ -4314,7 +4319,7 @@ function d20Change(d, t){ if(!('d20' in d)) return false; const j = +d.g, g = S.
 
 /* ===== The Book window: Supplements and Custom ===== */
 let suppOpen = false, suppTab = 'td';
-const SUPP_TABS = [['td','Twisted Dungeons','s'],['tff','Twisted Final Fights','s'],['bb','Beast Bulletins','s'],['cu','Monster tables','x'],['cm','Custom monsters','x'],['cr','House monster guide','x']];
+const SUPP_TABS = [['td','Twisted Dungeons','s'],['tff','Twisted Final Fights','s'],['bb','Beast Bulletins','s'],['cu','Monster tables','x'],['cm','Custom monsters','x'],['cr','House monster guide','x'],['md','Mod tables','x']];
 const BBLIST = [
  ['2',2,'Goblin Pirates','Minion, HCL+2 max L5','table'],['2',3,'Vampire Bats','Vermin (core reprint)','book'],['2',4,'Deep Trolls','Minion, HCL+1','table'],['2',5,'Wandering Werewolf','Weird, HCL+4 (the bulletin’s Werewolf)','table'],['2',6,'Homunculist','Boss, HCL+4','table'],['2',7,'Zingram','Weird, HCL+4','table'],['2',8,'Zombie Minotaur (BB2)','Weird, HCL+5','l5'],['2',9,'Dragon Man','Boss, HCL+5','l5'],['2',10,'Deep Demon Lord','Boss, HCL+5','l5'],['2',11,'Chaos Lizardman','Boss, HCL+3','table'],['2',12,'Orc Reavers','Minion, HCL+4 (capped L8)','table'],['2',13,'Troglodyte Lizardmen','Minion, HCL+6','l5'],['2',14,'Dark Elf Crossbowmen','Minion, HCL+2','table'],['2',15,'Goblins','Minion (core reprint)','book'],['2',16,'Eyeball Monster','Boss, HCL+7','l10'],['2',17,'Zombies','Minion (core reprint)','book'],['2',18,'Undead Pirate Captain','Boss, HCL+5','l5'],['2',19,'Deep Kobold Hunter','Boss, HCL+5','l5'],
  ['3',2,'Rats','Vermin (core reprint)','book'],['3',3,'Stirge Swarm','Vermin, HCL+3 (the bulletin’s Stirges, capped L5)','table'],['3',4,'Mutant Rats','Vermin, HCL+2 max L6','table'],['3',5,'Vampire Frogs','Vermin (core reprint)','book'],['3',6,'White Gargoyles','Minion, HCL+4 (capped L6)','table'],['3',7,'Skeletons','Minion (core reprint)','book'],['3',8,'Cyclopean Thunderbeast','Weird, HCL+5','l5'],['3',9,'Scimitar Monster (BB3)','Weird, HCL+7','l5'],['3',10,'Goblin Boneblade','Boss, HCL+2 (no minimum)','table'],['3',11,'Chaos Lizardman Champion','Boss, HCL+4','table'],['3',12,'Dimensional Invader','Boss, HCL+5','l5'],['3',13,'Hogman Brute','Boss, HCL+4','table'],['3',14,'Mutant Toadoid','Boss, HCL+3 (3 attacks)','table'],['3',15,'Sphynx of Nekhertas','Boss, HCL+4 (max 3 attacks)','table'],['3',16,'Deranged Conjurer','Boss, HCL+3 (summons 2-in-6)','table'],['3',17,'Lady of the Moths','Boss, HCL+4','table'],
@@ -4327,11 +4332,20 @@ function monCard(name, t){ const row = (MON.d[t]||[]).find(r=>r[0]===name), x = 
   <div class="xres">At party level ${h}: <b>L${L}</b> · ${major ? `${life.n} Life · ${esc(String(x.a||'1'))} attack${x.a==='1'?'':'s'}${x.dmg?` · ${esc(x.dmg)} damage`:''}` : `${esc(row[3])} of them`} · Treasure ${esc(x.tr||'normal')}${x.m==='never'?' · never tests Morale':x.m?` · Morale ${x.m>0?'+':'−'}${Math.abs(x.m)}`:''}</div>
   ${life && life.note ? `<div class="say">${esc(life.note)}.</div>` : ''}<div class="say">${esc(bbFill(x.sp||''))}</div>${x.b ? `<div class="say"><b>Build</b>: ${esc(x.b)}</div>` : ''}
   ${RTAB['d:'+name] ? `<div class="say"><b>Reactions</b>: ${RTAB['d:'+name].map(r=>r[0]==='always'?`always ${r[1].toLowerCase()}`:`${r[0]} ${r[1]}${r[2]?' '+r[2]:''}`).join(', ')}.</div>` : ''}</div>`; }
+/* v11: tables a mod shows in the book (mod field pages: [{id, title, intro, tables:[{h, cols, rows}], note}]) */
+function modPageId(mid, pid){ return 'sx-md' + (mid + '-' + pid).replace(/\W+/g,'-'); }
+function modPageBtn(mid, pid, label){ const d = MODS[mid]; if(!d || !(d.pages||[]).some(p=>p.id===pid)) return ''; return `<button class="btn sm" data-suppgo="md:${esc(mid+'-'+pid)}">${esc(label || 'See the table')}</button>`; }
+function modPagesHTML(){ const L = modsOn().filter(d=>(d.pages||[]).length);
+ if(!L.length) return '<p class="say">None of your mods that are on has tables to show.</p>';
+ return L.map(d=>`<h3>${esc(d.name)}${d.version?` <span class="lbl">${esc(d.version)}</span>`:''}</h3>${d.pages.map(P=>`<details class="sent" id="${modPageId(d.id, P.id)}"><summary>${esc(P.title||P.id)}</summary>
+  ${P.intro ? `<p class="say">${esc(P.intro)}</p>` : ''}${(P.tables||[]).map(T=>`${T.h?`<div class="lolbl">${esc(T.h)}</div>`:''}<table class="mdtab">${T.cols?`<thead><tr>${T.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead>`:''}<tbody>${(T.rows||[]).map(r=>`<tr>${r.map(c=>`<td>${esc(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('')}
+  ${P.note ? `<p class="say">${esc(P.note)}</p>` : ''}</details>`).join('')}`).join(''); }
 function suppBody(){ const T = TWS();
  if(suppTab==='td') return `<p class="say">Roll d88 at the start of an adventure (two d8s, the first is tens). Set it on Explore’s start card. Unique ones can be played once per campaign; never the same one twice in a row.</p>${tdKeys.map(k=>`<details class="sent" id="sx-td${k}"${T.c===k?' open':''}><summary><span class="mono">${k}</span> ${esc(TD[k][0])}${TDUNIQ(k)?' <small>Unique</small>':''}${T.uniq.includes(k)?' <small>played</small>':''}${T.c===k?' <small class="now">this adventure</small>':''}<span class="lbl">p.${TDPG[k]}</span></summary><div class="say">${tdText(k)}</div>${tdTabHTML(k)}</details>`).join('')}<h3>Tables</h3>${['tac','spider','trap'].map(k=>`<div class="twtab"><b>${TDTAB[k][0]}</b>${TDTAB[k][1].map(([a,b])=>`<div class="twrow"><span>${esc(a)}</span><span>${twFill(b)}</span></div>`).join('')}</div>`).join('')}`;
  if(suppTab==='tff') return `<p class="say">When you meet the Final Boss, roll d100 (00 is 100). Levels and Life below are worked out for your party (level ${hclNow()}, Tier ${tffTier(hclNow())}). No Final Boss bonus is added.</p>${TFF.map(B=>`<details class="sent" id="sx-tff${esc(B.n.replace(/\W+/g,'-'))}"><summary><span class="mono">${B.r[0]===B.r[1]?B.r[0]:B.r[0]+'–'+B.r[1]}</span> ${esc(B.n)}${B.u?' <small>Unique</small>':''}${T.tffGone.includes(B.n)?' <small>slain</small>':''}<span class="lbl">L${tffL(B)} · ${tffLife(B)} Life · p.${tffPg(B)}</span></summary><div class="say"><b>${esc(B.k)}</b>. <b>Attacks</b> (${esc(tffAtkN(B))} a turn): ${twFill(twDmg(B.atk), tffL(B))}</div>${B.sp.map(s=>`<div class="say tffsp">${twFill(twDmg(s), tffL(B))}</div>`).join('')}<div class="say"><b>Treasure</b>: ${twFill(B.tr, tffL(B))}</div></details>`).join('')}<h3>Weird Treasure (d66, p.63)</h3>${Object.keys(WEIRD).map(k=>`<div class="twrow"><span>${k}</span><span>${esc(WEIRD[k])}</span></div>`).join('')}`;
  if(suppTab==='bb') return `<p class="say">Every monster in your three Beast Bulletins, and where it went. Ones written for higher levels join the foe list (under “Beast Bulletin (L5+)”) once your best hero reaches L5, the Eyeball Monster at L10, so they don’t arrive too strong. Page numbers are the bulletin’s own.</p>${['2','3','5'].map(v=>`<h3>Volume ${v}</h3>${BBLIST.filter(r=>r[0]===v).map(([,p,n,ty,st])=>{ const t = Object.keys(MON.d).find(k=>(MON.d[k]||[]).some(r=>r[0]===n && BBG(r))); return `<div class="bbrow st-${st}" id="sx-bb${esc(n.replace(/\W+/g,'-'))}"><span class="mono">p.${p}</span><span><b>${esc(n)}</b> <span class="lbl">${esc(ty)}</span></span><span class="bbst">${t && st!=='book' ? `<button class="btn sm" data-suppmon="${esc(n)}" data-supptype="${t}">${BBST[st]}</button>` : BBST[st]}</span></div>`; }).join('')}`).join('')}`;
  if(suppTab==='cu') return `<p class="say">For the dungeon (core book). When a tile gives you a monster type, roll d20: 1–6 is the book’s own d6 table in its usual order, 7–20 are new: Beast Bulletin monsters capped for your level, then monsters from your mods. A slot marked empty belongs to a mod that’s off: roll again. On a foe card in Fight, type the d20 and the app picks it, with the caps for your level already applied. Tap a name for its profile.</p>${['v','m','w','b'].map(t=>`<h3 id="sx-cud20${t}">${TNM[t]} (d20)</h3>${d20Rows(t).map(([r,n,k])=>`<div class="d20row k-${k}"><span class="mono">${r}</span><span>${k==='book' ? esc(n) : k==='empty' ? '<i>Empty: roll again</i>' : `<button class="linkb" data-suppmon="${esc(n)}" data-supptype="${t}">${esc(n)}</button>`}</span><span class="lbl">${k==='book'?'core book':k==='custom'?'mod':k==='empty'?'':'Beast Bulletin'}</span></div>`).join('')}`).join('')}`;
+ if(suppTab==='md') return modPagesHTML();
  if(suppTab==='cm') return `<p class="say">Monsters your mods put on the d20 tables, each built to the house monster guide on the next tab. The Build line shows what each one pays for its trick, so you can check nothing got extra for free.</p>${['v','m','w','b'].map(t=>`<h3>${TNM[t]}</h3>${MON.d[t].filter(r=>MODMON.has(r[0]) && monOn(r[0])).map(r=>monCard(r[0],t)).join('')}`).join('')}`;
  if(suppTab==='cr') return `<div class="say"><p><b>A house guide, not from any book.</b> The core book has no monster-building rules; this is how the new monsters here were made and capped, so they sit beside the book’s own.</p>
   <p><b>Starting points.</b> Vermin HCL+1 (max L4), 2d6 of them. Minions HCL+2 (max L7), d6+2. Weird Monsters HCL+3, Tier+3 Life, 2 attacks. Bosses HCL+4, Tier+3 Life, 2 attacks, treasure +1.</p>
@@ -4343,7 +4357,7 @@ function suppBody(){ const T = TWS();
  return ''; }
 function suppRender(anchor){ const v = $('suppv'); if(!v) return;
  const grp = (g)=>SUPP_TABS.filter(x=>x[2]===g);
- const tabs = (suppSide==='x' ? grp('x') : grp('s')).filter(x=>expOn(SUPPEXP[x[0]]||x[0]) && (x[0]!=='cm' || modsOn().some(d=>d.monsters)));
+ const tabs = (suppSide==='x' ? grp('x') : grp('s')).filter(x=>expOn(SUPPEXP[x[0]]||x[0]) && (x[0]!=='cm' || modsOn().some(d=>d.monsters)) && (x[0]!=='md' || modsOn().some(d=>(d.pages||[]).length)));
  if(!tabs.length){ v.innerHTML = `<div class="supphd"><div class="supptabs"></div><button type="button" class="ibtn" data-suppx aria-label="Back to the PDF">${ico('x')}</button></div><div class="suppc" id="suppc"><p class="say">These expansions are switched off. Turn them back on in Settings → Expansions.</p></div>`; return; }
  if(!tabs.some(x=>x[0]===suppTab)) suppTab = tabs[0][0];
  v.innerHTML = `<div class="supphd"><div class="supptabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" data-supptab="${k}" aria-selected="${suppTab===k}">${l}</button>`).join('')}</div><button type="button" class="ibtn" data-suppx aria-label="Back to the PDF">${ico('x')}</button></div><div class="suppc" id="suppc">${suppBody()}</div>`;
@@ -4355,11 +4369,11 @@ window.__suppSync = suppSync;
 function openSupp(side, tab, anchor){ suppSide = side; if(tab) suppTab = tab; suppOpen = true; suppRender(anchor); suppSync();
  const app = $('app'); if(app && app.classList.contains('battle')){ if(!app.classList.contains('peek')){ bookPeek = true; app.classList.add('peek'); } K.bookSync && K.bookSync(); } else if(K.view()!=='book') K.setView('book'); }
 function closeSupp(){ if(!suppOpen) return; suppOpen = false; suppSync(); K.bookSync && K.bookSync(); }
-function suppGo(spec){ const [k, a] = String(spec).split(':'); const side = ['cu','cm','cr'].includes(k) ? 'x' : 's'; openSupp(side, k, a ? 'sx-' + k + a.replace(/\W+/g,'-') : ''); }
+function suppGo(spec){ const [k, a] = String(spec).split(':'); const side = ['cu','cm','cr','md'].includes(k) ? 'x' : 's'; openSupp(side, k, a ? 'sx-' + k + a.replace(/\W+/g,'-') : ''); }
 (function suppInit(){
  const stage = $('stage'), sw = $('bksw'); if(!stage || !sw) return;
  if(!$('suppv')){ const d = document.createElement('div'); d.className = 'suppv'; d.id = 'suppv'; d.hidden = true; stage.appendChild(d); }
- if(!sw.querySelector('[data-bksw=s]')) sw.insertAdjacentHTML('beforeend', '<button type="button" data-bksw="s" aria-pressed="false" title="Supplements: Twisted Dungeons, Twisted Final Fights, Beast Bulletins">Supp</button><button type="button" data-bksw="x" aria-pressed="false" title="Custom: monster tables and new monsters">Custom</button>');
+ if(!sw.querySelector('[data-bksw=s]')) sw.insertAdjacentHTML('beforeend', '<button type="button" data-bksw="s" aria-pressed="false" title="Supplements: Twisted Dungeons, Twisted Final Fights, Beast Bulletins">Supp</button><button type="button" data-bksw="x" aria-pressed="false" title="Custom: monster tables, new monsters and mod tables">Custom</button>');
  sw.addEventListener('click', e=>{ const b = e.target.closest('[data-bksw]'); if(!b) return; const k = b.dataset.bksw;
   if(k==='s'||k==='x'){ if(suppOpen && suppSide===k) return; openSupp(k, k==='x' ? 'cu' : (['td','tff','bb'].includes(suppTab) ? suppTab : 'td')); return; }
   closeSupp(); });
@@ -4617,11 +4631,11 @@ function doorName(t, k){ const D = t.doors||[], s = D[k].s, same = D.map((d,i)=>
  const words = same.length===2 ? (vert ? ['left','right'] : ['top','bottom']) : (vert ? ['left','middle','right'] : ['top','middle','bottom']);
  return `${SIDEN[s]} (${words[n]||n+1})`; }
 function setDoors(t, sides){ const old = t.doors || [];
- t.doors = sides.split('').map((s,i)=>({s, to: old[i] && old[i].s===s ? old[i].to : null}));
+ t.doors = sides.split('').map((s,i)=>{ const o = old[i] && old[i].s===s ? old[i] : null, d = {s, to: o ? o.to : null}; if(o && o.blk) d.blk = true; return d; });
  if(t.ent!==undefined && t.ent!==null && !(t.doors[t.ent])) t.ent = null;
  if(t.from && (t.ent===null || t.ent===undefined)){ const X = xs(), ft = X.tiles[t.from.t], fd = ft && ft.doors && ft.doors[t.from.d];
-  void fd; const k = t.doors.findIndex(d=>d.to===null); if(k>=0) linkEntry(t, k); } }
-function linkEntry(t, k){ const X = xs(), me = X.tiles.indexOf(t);
+  void fd; const k = t.doors.findIndex(d=>d.to===null && !d.blk); if(k>=0) linkEntry(t, k); } }
+function linkEntry(t, k){ const X = xs(), me = X.tiles.indexOf(t); if(t.doors && t.doors[k]) delete t.doors[k].blk;
  (t.doors||[]).forEach((d,i)=>{ if(i===t.ent && d.to===(t.from && t.from.t)) d.to = null; });
  t.ent = k; if(t.from && t.doors[k]) t.doors[k].to = t.from.t;
  const ft = t.from && X.tiles[t.from.t]; if(ft && ft.doors && ft.doors[t.from.d]) ft.doors[t.from.d].to = me; }
@@ -4641,9 +4655,10 @@ function doorsHTML(t, i, lead){ const X = xs(), D = t.doors||[];
  const rows = D.map((d,k)=>{ if(d.to!==null && d.to!==undefined && X.tiles[d.to]){ const tt = X.tiles[d.to], tags = tlTags(tt).filter(([c])=>c!=='grey').map(([,l])=>l);
    const sub = d.to===(t.from && t.from.t) && k===t.ent ? 'The way you came in' : (tags[0] || (tt.start ? 'The way out of the dungeon' : (tt.r && tt.r.c ? (CLAB[tt.r.c]||tt.r.c) : '')));
    return `<button class="xdoor" data-xdoor="${k}"><span class="xdt"><b>${tt.start?'Start':`Tile ${d.to}`} · ${tt.start?'Entrance':tt.kind==='corr'?'Corridor':'Room'}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><span class="xda" aria-hidden="true">→</span></button>`; }
-  return `<button class="xdoor new" data-xdoor="${k}"><span class="xdt"><b>Unexplored</b><small>Place a new tile here</small></span><span class="xda" aria-hidden="true">+</span></button>`; }).join('');
- const open = D.filter(d=>d.to===null || d.to===undefined).length;
- return `<div class="xdoors"><div class="lolbl">${lead || 'Where next?'} This ${t.start?'tile':t.kind==='corr'?'corridor':'room'} has ${D.length} way${D.length>1?'s':''} out${open?` · ${open} unexplored`:''}</div>${rows}${t.start ? `<button class="xdoor out" data-xout><b class="xds">⇱</b><span class="xdt"><b>Leave the dungeon</b><small>Back to town</small></span><span class="xda" aria-hidden="true">→</span></button>` : ''}</div>`; }
+  if(d.blk) return `<div class="xdrow"><div class="xdoor blk"><span class="xdt"><b>Blocked</b><small>Runs off the edge of your map</small></span><span class="xda" aria-hidden="true">✕</span></div><button class="btn sm xblk" data-xblk="${k}" aria-pressed="true">Unblock</button></div>`;
+  return `<div class="xdrow"><button class="xdoor new" data-xdoor="${k}"><span class="xdt"><b>Unexplored</b><small>Place a new tile here</small></span><span class="xda" aria-hidden="true">+</span></button><button class="btn sm xblk" data-xblk="${k}" aria-pressed="false">Blocked</button></div>`; }).join('');
+ const open = D.filter(d=>(d.to===null || d.to===undefined) && !d.blk).length, blk = D.filter(d=>(d.to===null || d.to===undefined) && d.blk).length;
+ return `<div class="xdoors"><div class="lolbl">${lead || 'Where next?'} This ${t.start?'tile':t.kind==='corr'?'corridor':'room'} has ${D.length} way${D.length>1?'s':''} out${open?` · ${open} unexplored`:''}${blk?` · ${blk} blocked`:''}</div>${rows}${t.start ? `<button class="xdoor out" data-xout><b class="xds">⇱</b><span class="xdt"><b>Leave the dungeon</b><small>Back to town</small></span><span class="xda" aria-hidden="true">→</span></button>` : ''}</div>`; }
 function entryHTML(t){ if(!t.from || !(t.doors||[]).length) return '';
  const X = xs(), ft = X.tiles[t.from.t], fd = ft && ft.doors && ft.doors[t.from.d];
  return `<div class="xent"><div class="lolbl">Which door did you come in through?${fd?` (from ${ft.start?'the start':`tile ${t.from.t}`}'s ${esc(doorName(ft, t.from.d)).toLowerCase()} door)`:''}</div>
@@ -4698,7 +4713,8 @@ function exploreClick(d){
  const X = xs(), t = xtile();
  if(d.xnew){ X.walk = false; X.tiles.push(d.xnew==='start' ? {start:true, r:{}, at:Date.now()} : {kind:'room', r:{}, fought:{}, at:Date.now()}); X.cur = X.tiles.length-1; X.back = undefined; return d.xnew==='start' ? 'Starting tile drawn' : `Tile ${X.cur}`; }
  if(d.xgo!==undefined){ X.cur = +d.xgo; X.walk = false; xdelAsk = -1; requestAnimationFrame(()=>{ const m = document.querySelector('.xsmain') || pbody; m.scrollTo({top:0, behavior: still()?'auto':'smooth'}); }); return null; }
- if(d.xdoor!==undefined){ const k = +d.xdoor, dd = t && t.doors && t.doors[k]; if(!dd) return undefined; const from = X.cur;
+ if(d.xblk!==undefined){ const dd = t && t.doors && t.doors[+d.xblk]; if(!dd || (dd.to!==null && dd.to!==undefined)) return undefined; dd.blk = !dd.blk; if(!dd.blk) delete dd.blk; return `${t.start?'Start':`Tile ${X.cur}`}: ${String(doorName(t, +d.xblk)||'').toLowerCase()} door ${dd.blk?'blocked (map edge)':'unblocked'}`; }
+ if(d.xdoor!==undefined){ const k = +d.xdoor, dd = t && t.doors && t.doors[k]; if(!dd || dd.blk) return undefined; const from = X.cur;
   if(dd.to!==null && dd.to!==undefined && X.tiles[dd.to]){ const tt = X.tiles[dd.to]; X.cur = dd.to; X.walk = true; X.back = undefined; tt.passes = tt.passes || []; tt.passes.push({res:'', at:Date.now()}); xtop();
    return `Walked from ${X.tiles[from].start?'the start':`tile ${from}`} to ${tt.start?'the start':`tile ${dd.to}`}`; }
   X.tiles.push({kind:'room', r:{}, fought:{}, at:Date.now(), from:{t:from, d:k}}); X.cur = X.tiles.length-1; dd.to = X.cur; X.walk = false; X.back = undefined; xtop();
@@ -7930,24 +7946,39 @@ const CONDL = ({plague:'sick with the Dark Plague', lycan:'infected with lycanth
 const CATCOL = [[/weapon/i,'#E5484D'],[/armou?r|shield/i,'#4EA1FF'],[/heal|remed/i,'#3FA34D'],[/animal|companion|beast/i,'#F59E0B'],[/magic|service|spell/i,'#B48CFF'],[/gear|tool|light|equip/i,'#2EC4B6'],[/abyss/i,'#E05AC8'],[/food|ration/i,'#C9A26B']];
 const CATFALL = ['#2EC4B6','#E05AC8','#F4C430','#C9A26B','#8FA3BF'];
 function catCol(cat, i){ const m = CATCOL.find(([rx])=>rx.test(cat)); return m ? m[1] : CATFALL[i % CATFALL.length]; }
+/* v11: the buyer's equipped gear and pack, as on the Party tab; drag a pack item onto a name above to hand it over */
+let shopSel = -1;
+function shopPackHTML(h){ const G = h.gear||[], eq = h.eq || eqFor(h.cls);
+ const onIt = sl => G.find(x=>slotOf(x)===sl && isOn(h,x));
+ const box = (sl, lab, fall) => { const it = onIt(sl), nm = it ? it.n : fall; return `<div class="slot${nm?'':' empty'}"><span class="lbl">${lab}</span><b>${esc(nm || 'Empty')}</b></div>`; };
+ const rings = G.filter(x=>slotOf(x)==='ring');
+ const pack = G.map((g,k)=>[g,k]).filter(([g])=>!(slotOf(g) && isOn(h,g)) && slotOf(g)!=='ring');
+ if(!(shopSel>=0 && G[shopSel] && pack.some(([,k])=>k===shopSel))) shopSel = -1;
+ const sv = openItem; openItem = '';
+ const tiles = pack.map(([g,k])=>loTile(h,g,k).replace('data-iopen=','data-ssel=').replace('class="lot ', `class="lot${k===shopSel?' sel':''} `)).join('');
+ openItem = sv;
+ const n = pack.reduce((t,[g])=>t+(g.q||1),0), sg = shopSel>=0 ? G[shopSel] : null, it = sg && itemInfo(sg), sp = sg ? sellOf(h,sg) : 0;
+ const others = S.heroes.filter(x=>x.id!==h.id);
+ const panel = sg ? `<div class="spanel"><b>${esc(sg.n)}${sg.q>1?` ×${sg.q}`:''}</b>${it && it[0] ? `<div class="say">${esc(it[0])}</div>` : ''}
+   <div class="row"><button class="btn sm" data-ssell="${shopSel}">${sp?`Sell ${sp}gp`:'Drop'}</button>${others.map(x=>`<button class="btn sm hcx" data-sgive="${shopSel}" data-to="${x.id}"${hc(x)}${x.life<=0?' disabled':''}>Give to ${esc(who(x))}</button>`).join('')}</div></div>` : '';
+ return `<div class="shave shpack hcx"${hc(h)}><h3>${esc(who(h))}</h3>
+  <div class="lolbl">Equipped</div>
+  <div class="slots shslots">${box('main','Main hand', eq.main && eq.main!=='None' ? eq.main : '')}${box('shield','Off hand', '')}${box('armor','Armor', eq.armor && eq.armor!=='None' ? eq.armor : '')}${rings.length ? `<div class="slot"><span class="lbl">Ring / worn</span><b>${esc(rings.map(r=>r.n).join(', '))}</b></div>` : ''}</div>
+  <div class="lolbl">Pack · ${n} item${n===1?'':'s'}</div>
+  ${pack.length ? `<div class="lotiles">${tiles}</div><div class="lohint">Tap an item to sell or give it, or drag it onto a name under “Buying for”.</div>` : '<p class="hint">Nothing in their pack.</p>'}
+  ${panel}</div>`; }
 function shopStep(el){
  let h = byId(shopFor) || S.heroes[0]; shopFor = h ? h.id : '';
  if(!h){ el.innerHTML = '<p class="hint" style="padding:14px">Add a hero on the Party tab first.</p>'; return; }
  const g = goldOf(h), pgold = partyGold();
- const buyers = S.heroes.map(x=>`<button class="buyer hcx" data-buyer="${x.id}" aria-pressed="${x.id===h.id}"${hc(x)}><b>${esc(who(x))}</b><span>L${x.lvl} ${esc(x.cls)}</span></button>`).join('');
+ const buyers = S.heroes.map(x=>`<button class="buyer hcx" data-buyer="${x.id}" data-gdrop="${x.id}" aria-pressed="${x.id===h.id}"${hc(x)}><b>${esc(who(x))}</b><span>L${x.lvl} ${esc(x.cls)}</span></button>`).join('');
  const list = SHOP.map(([cat,items],ci)=>`<h3 class="shcath" id="shcat${ci}" style="--cc:${catCol(cat,ci)}">${cat}</h3>${items.map(([nm,pr,pg,dd])=>`<div class="srow2${pr>pgold?' cant':''}"><div class="sname"><b>${nm}</b><span>${dd}</span></div>${ref(pg, `p.${pg}`)}<button class="btn sm buy" data-buy="${esc(nm)}" ${pr>pgold?'disabled':''} aria-label="Buy ${esc(nm)} for ${pr}gp">${pr}gp</button></div>`).join('')}`).join('');
  const carry = S.heroes.map(x=>`<div class="carry"><div class="carryh"><b>${esc(who(x))}</b></div><div class="gear">${(x.gear||[]).length ? x.gear.map((it,q)=>`<span class="gchip">${esc(it.n)}${it.q>1?` ×${it.q}`:''}<select data-mv="${x.id}:${q}" aria-label="Give ${esc(it.n)} to"><option value="">give…</option>${S.heroes.map(y=>y.id===x.id?'':`<option value="${y.id}">to ${esc(who(y))}</option>`).join('')}<option value="sell">sell${sellOf(x,it)?` (+${sellOf(x,it)}gp)`:''}</option></select></span>`).join('') : '<span class="lbl">Nothing yet</span>'}</div></div>`).join('');
  el.innerHTML = `<section class="shopsec">
   <div class="shopcols"><div class="scol">
   <h2>Buying for</h2><div class="buyers">${buyers}</div>
   ${bigPurse(`Pooled in town ${ref(81,'p.81')}. What you buy goes to ${esc(who(h))}.`)}
-  ${(()=>{ const eq = h.eq || eqFor(h.cls), gear = h.gear||[];
-   const rows = gear.map((it,k)=>{ const on = slotOf(it) && isOn(h,it), sl = slotOf(it), sp = sellOf(h,it);
-    const badge = on ? `<span class="eqb">${sl==='armor'?'Worn':sl==='shield'?'Shield up':sl==='ring'?'Worn':'In hand'}</span>` : '';
-    return `<div class="srow2 sown${on?' on':''}"><div class="sname"><b>${esc(it.n)}${it.q>1?` ×${it.q}`:''}</b><span>${badge}${it.v?`Worth ${it.v}gp`:''}${it.cm?` · ${it.ch}/${it.cm} charges`:''}</span></div><button class="btn sm" data-ssell="${k}">${sp?`Sell ${sp}gp`:'Drop'}</button></div>`; }).join('');
-   return `<div class="shave hcx"${hc(h)}><h3>${esc(who(h))} carries</h3>
-    <div class="say">Equipped: <b>${esc(eq.main||'nothing')}</b> in hand · <b>${esc(eq.armor && eq.armor!=='None' ? eq.armor : 'no armor')}</b>${eq.shield?' · <b>shield</b>':''}</div>
-    ${rows || '<p class="hint">Nothing in their pack.</p>'}</div>`; })()}
+  ${shopPackHTML(h)}
   <h2>Who carries what</h2><p class="hint">Use “give…” to hand an item to another hero, or sell it.</p>${carry}
   </div><div class="scol scat"><h2>Equipment</h2>
   <nav class="scnav" aria-label="Jump to a category" style="--sccols:${Math.ceil(SHOP.length / Math.ceil(SHOP.length/4))}">${SHOP.map(([cat],ci)=>`<button class="scjump" data-shcat="${ci}" style="--cc:${catCol(cat,ci)}">${esc(cat)}</button>`).join('')}</nav>
@@ -7958,9 +7989,11 @@ function shopStep(el){
 }
 $('shopPane').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b || b.classList.contains('ref')) return;
  townClick(b);
- if(b.dataset.buyer){ shopFor = b.dataset.buyer; renderShop(); return; }
+ if(b.dataset.buyer){ shopFor = b.dataset.buyer; shopSel = -1; renderShop(); return; }
+ if(b.dataset.ssel!==undefined){ const k = +b.dataset.ssel; shopSel = shopSel===k ? -1 : k; renderShop(); return; }
+ if(b.dataset.sgive!==undefined){ const h = byId(shopFor), msg = h && giveItem(h, +b.dataset.sgive, b.dataset.to); if(msg){ shopSel = -1; vib(); render(); commit(msg); } return; }
  if(b.dataset.ssell!==undefined){ const h = byId(shopFor), k = +b.dataset.ssell, gg = h && h.gear[k]; if(!gg) return; const pr = sellOf(h, gg), was = isOn(h, gg);
-   if(pr) h.gold = goldOf(h) + pr; if(--gg.q<=0){ h.gear.splice(k,1); afterRemove(h, gg, was); } render(); commit(pr ? `${who(h)} sold ${gg.n} for ${pr}gp` : `${who(h)} dropped ${gg.n}`); return; }
+   if(pr) h.gold = goldOf(h) + pr; if(--gg.q<=0){ h.gear.splice(k,1); afterRemove(h, gg, was); shopSel = -1; } render(); commit(pr ? `${who(h)} sold ${gg.n} for ${pr}gp` : `${who(h)} dropped ${gg.n}`); return; }
  if(b.dataset.buy){ const h = byId(shopFor), nm = b.dataset.buy, pr = PRICE[nm]; if(!h || partyGold() < pr) return; const before = S.heroes.map(x=>goldOf(x)); payParty(pr, h); const help = S.heroes.map((x,i)=>[x, before[i]-goldOf(x)]).filter(([x,v])=>x!==h && v>0).map(([x,v])=>`${who(x)} ${v}gp`); const ng = addGear(h, nm), em = autoEquip(h, ng); vib(); render(); commit(`${who(h)} bought ${nm}${em}${help.length?` (chipped in: ${help.join(', ')})`:''}`); }
 });
 $('shopPane').addEventListener('change', e=>{ const t = e.target; if(ataChange(t, t.dataset, byId(t.dataset.hid))) return; if(townChange(t, t.dataset, byId(t.dataset.hid))) return; if(!t.dataset.mv || !t.value) return;
@@ -8092,7 +8125,7 @@ function expChange(t, d){ if(!('modfile' in d) || !t.files || !t.files[0]) retur
 function trMod(G){ let m = 0; (G||[]).forEach(f=>{ const x = String(f.tr||'').match(/([+−-])\s*(\d)/); if(x){ const v = (x[1]==='+'?1:-1) * +x[2]; if(Math.abs(v) > Math.abs(m)) m = v; } }); return m; }
 function trMap(T, nat, md){ if(nat===T.find) return 'find'; const tot = nat + md*(T.mult||1); const row = T.map.find(([hi])=>tot<=hi); return row ? row[1] : 6; }
 function lootRoll20HTML(r, i, L){ const T = modTreas(); if(r.md===undefined) r.md = trMod(L.foes); const locked = r.nat!==undefined;
- return `<div class="xroll"><span class="lbl">${L.rolls.length>1?`Roll ${i+1}: `:''}${esc(T.label||'Mod')}: roll d${T.die||20} on the Treasure Table ${ref(LTP[L.env],'p.'+LTP[L.env])}. A natural ${T.find} is an Equipment Find; otherwise add ${T.mult||1}× the Treasure modifier.</span>
+ return `<div class="xroll"><span class="lbl">${L.rolls.length>1?`Roll ${i+1}: `:''}${esc(T.label||'Mod')}: roll d${T.die||20} on its Treasure Table ${modPageBtn(T._mod, T.page||'treasure', 'Treasure table') || ref(LTP[L.env],'p.'+LTP[L.env])}. A natural ${T.find} is an Equipment Find; otherwise add ${T.mult||1}× the Treasure modifier.</span>
   <span class="row"><span class="sseg" role="group" aria-label="Treasure modifier">${[-1,0,1,2].map(v=>`<button data-lrm="${i}" data-v="${v}" aria-pressed="${r.md===v}"${locked?' disabled':''}>${v>0?'+':v<0?'−':'±'}${Math.abs(v)}</button>`).join('')}</span>
   <input class="xd66" data-lr20="${i}" inputmode="numeric" pattern="[0-9]*" maxlength="2" enterkeyhint="done" placeholder="d${T.die||20}" value="${locked?esc(String(r.nat)):''}" ${locked?'disabled':''} aria-label="Natural d${T.die||20} roll"></span></div>
   ${locked ? `<div class="xres">${r.k==='find' ? `Natural ${r.nat}: <b>Equipment Find</b>, rolled below.` : lootRoll20Sum(r, T, L)}</div>` : ''}`; }
@@ -8105,7 +8138,7 @@ function lootRoll20Set(i, v){ const L = loot(), T = modTreas(), r = L && L.rolls
  r.k = k; const specs = (LT[L.env]||{})[k] || []; if(specs.length===1) tokFromSpec(specs[0], r); return `Treasure d${T.die||20}: ${n} → ${LTN[L.env][k]}`; }
 /* the same d20 on an Explore tile (room treasure has no Foe modifier) */
 function x20HTML(key, t){ const T = modTreas(); if(!T) return ''; const v = t.r[key+'n'];
- return `<div class="xroll"><span class="lbl">${esc(T.label||'Mod')}: or type your d${T.die||20}. A natural ${T.find} is an Equipment Find; the app picks the book’s result for anything else.</span><input class="xd66" data-x20="${key}" inputmode="numeric" pattern="[0-9]*" maxlength="2" enterkeyhint="done" placeholder="d${T.die||20}" value="${v?esc(String(v)):''}" aria-label="Treasure roll (d${T.die||20})"></div>${v && +v===T.find ? '<div class="xres">Equipment Find: it’s in the loot on the Fight tab.</div>' : ''}`; }
+ return `<div class="xroll"><span class="lbl">${esc(T.label||'Mod')}: or type your d${T.die||20}. A natural ${T.find} is an Equipment Find; the app picks the book’s result for anything else. ${modPageBtn(T._mod, T.page||'treasure', 'Treasure table')}</span><input class="xd66" data-x20="${key}" inputmode="numeric" pattern="[0-9]*" maxlength="2" enterkeyhint="done" placeholder="d${T.die||20}" value="${v?esc(String(v)):''}" aria-label="Treasure roll (d${T.die||20})"></div>${v && +v===T.find ? '<div class="xres">Equipment Find: it’s in the loot on the Fight tab.</div>' : ''}`; }
 
 /* ---- Mod tables: a mod's table asks one question at a time and then gives items, text or more rolls ---- */
 function modTab(mid, tk){ const d = MODS[mid]; return d && d.tables && d.tables[tk] || null; }
@@ -8116,7 +8149,7 @@ function modApply(L, R){ if(R.done) return; const s = modStep(R, R.a.length); if
  const at = L.mr.indexOf(R) + 1; (s.roll||[]).slice().reverse().forEach(x=>{ const [tk, why] = Array.isArray(x) ? x : [x, '']; modRunAdd(L, R.m, tk, why, at); }); }
 function modStep(R, n){ const T = modTab(R.m, R.t); if(!T) return {done:true, say:'This mod is off or missing.'}; try{ return T.run(R.a.slice(0, n), MODAPI) || {done:true}; }catch(e){ return {done:true, say:`The mod’s table has an error: ${e.message}`}; } }
 function modRunHTML(R, i){ const T = modTab(R.m, R.t); if(!T) return '';
- let o = `<div class="lroll mroll"><div class="lbl mrh"><b>${esc(T.title||R.t)}</b>${R.why?` · ${esc(R.why)}`:''}${MODS[R.m]?` <span class="mtag">${esc(MODS[R.m].name)}</span>`:''}</div>`;
+ let o = `<div class="lroll mroll"><div class="lbl mrh"><b>${esc(T.title||R.t)}</b>${R.why?` · ${esc(R.why)}`:''}${MODS[R.m]?` <span class="mtag">${esc(MODS[R.m].name)}</span>`:''}${T.page ? modPageBtn(R.m, T.page, 'See the table') : ''}</div>`;
  for(let n=0; n<=R.a.length; n++){ const s = modStep(R, n);
   if(s.ask){ const cur = R.a[n]; o += `<div class="xroll"><span class="lbl">${esc(s.ask)}</span><select data-mr="${i}" data-n="${n}" ${cur!==undefined?'disabled':''} aria-label="${esc(s.ask)}"><option value="">What did you get?</option>${s.opts.map(([v,l])=>`<option value="${esc(String(v))}"${String(cur)===String(v)?' selected':''}>${esc(l)}</option>`).join('')}</select></div>`; if(cur===undefined) break; continue; }
   if(s.say) o += `<div class="say">${esc(s.say)}</div>`;
