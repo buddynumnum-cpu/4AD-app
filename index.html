@@ -2027,6 +2027,8 @@ html.no-abyss a[href="#abyss"],html.no-abyss section#abyss{display:none}
 .xda{font:700 22px var(--f-ui)}
 .xdoor.new{border-style:dashed;border-color:#F4C430}
 .xdoor.new .xds,.xdoor.new b,.xdoor.new .xda{color:#F4C430}
+.setb{overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}.setb .sseg{flex-wrap:wrap;max-width:100%}.setb .srow{min-width:0}.setb .srow>.row{flex-wrap:wrap;justify-content:flex-end}
+.cfl{margin-top:16px}.cfrow{flex-wrap:wrap;gap:8px}
 .xdrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}.xdrow .xblk{min-height:58px;padding:0 16px}
 .xdoor.blk{border-style:dashed;border-color:var(--rule);cursor:default;opacity:.75}.xdoor.blk b{color:var(--ink2)}
 .xdoor.out{border-color:var(--ink)} .xdoor.out .xds{display:none}
@@ -4703,9 +4705,10 @@ function exploreHTML(){
   ${ev!=='a' && expOn('abyss') && X.tiles.length && S.heroes.filter(h=>h.life>0 && !isRet(h)).every(h=>h.lvl>=5) ? `<div class="row"><button class="btn sm" data-xenvgo="a">Stairs down to the Abyss (a tile on the map edge) →</button>${ref(1004,'p.1004')}</div>` : ''}
   ${X.tiles.length ? twStrip() : ''}${bodiesHTML()}${affRemind(X)}
   <div class="row xtop"><button class="btn solid" data-xnew="1" ${X.tiles.length && !(t && t.doors) ?'':'hidden'}>New tile</button><button class="btn" data-xback ${X.tiles.length>1 && !(t && t.doors) ?'':'hidden'}>Walk back through a tile…</button>${X.tiles.length?`<span class="grow"></span>${!S.p.boss && !X.done ? '<button class="btn sm" data-xout>Leave the dungeon…</button>' : ''}`:''}</div>
-  ${exitHTML(X)}
+  ${X.done ? exitHTML(X) : ''}
   ${X.back ? (()=>{ try{ return backHTML(X); }catch(err){ return `<div class="alert">Walk back hit a snag (${esc(err.message)}). Send Claude a backup so it can be fixed.</div>`; } })() : ''}
   ${body}
+  ${!X.done ? exitHTML(X) : ''}
   ${X.tiles.length>1 ? `<div class="xjump"><label class="lbl" for="xjump">Jump to a tile (to fix something)</label><select id="xjump" data-xjump><option value="">Pick a tile…</option>${X.tiles.map((x,i)=>`<option value="${i}"${i===X.cur?' disabled':''}>${x.start?'Start':`Tile ${i} · ${x.kind==='corr'?'Corridor':'Room'}`}${x.r && x.r.c ? ' · '+esc(CLAB[x.r.c]||x.r.c) : ''}</option>`).join('')}</select></div>` : ''}
  </div>`;
 }
@@ -5049,7 +5052,7 @@ function fightHTML(){
    ${STG ? '' : S.enc.g.map((g,j)=>{ if(!(g.mon||g.custom) || !g.counted || g.hit>=g.n || g.fled) return ''; const h = startHTML(g,j); return h ? `<div class="gtop" data-cat="${g.t}"><div class="gtoph">${esc(g.name||TNAME[g.t])}${isMajor(g)?'':` · ${g.n}`}</div>${h}</div>` : ''; }).join('')}
    ${STG}
    ${loot() ? lootHTML() : winCard()}${runCard()}
-   ${G.length ? (STG ? `<div class="fdet${foeDet?' open':''}"><button class="btn sm fdetb" data-foedet aria-expanded="${foeDet}">${foeDet?'Hide foe details':'Foe details (stats, notes, boss check)'}</button>${foeDet ? G.map(gHTML).join('') : ''}</div>` : G.map(gHTML).join('') + (!PH() && phaseReady() ? `<div class="gobar"><button class="btn solid startfight sfb" data-phgo>Start the fight ${ico('sword')}</button></div>` : readyBar())) : lastWin ? '' : `<div class="xcard"><h3>No fight right now</h3><div class="say">Foes come from the tile you’re on: roll its contents in Explore and tap <b>Fight: add…</b> there. Next Major Foe: Final Boss check d6 + ${S.p.major}.</div><div class="row"><button class="btn solid" data-xtoexplore>Go to Explore →</button></div></div>`}
+   ${G.length ? (STG ? `<div class="fdet${foeDet?' open':''}"><button class="btn sm fdetb" data-foedet aria-expanded="${foeDet}">${foeDet?'Hide foe details':'Foe details (stats, notes, boss check)'}</button>${foeDet ? G.map(gHTML).join('') : ''}</div>` : G.map(gHTML).join('') + (!PH() && phaseReady() ? `<div class="gobar"><button class="btn solid startfight sfb" data-phgo>Start the fight ${ico('sword')}</button></div>` : readyBar())) : lastWin ? '' : `<div class="xcard"><h3>No fight right now</h3><div class="say">Foes come from the tile you’re on: roll its contents in Explore and tap <b>Fight: add…</b> there. Next Major Foe: Final Boss check d6 + ${S.p.major}.</div><div class="row"><button class="btn solid" data-xtoexplore>Go to Explore →</button></div><div class="lolbl cfl">Or set up a custom fight</div><div class="say">Add any foes yourself, then pick the monster or type a name, and set its Level, number or Life on its card.</div><div class="row cfrow">${['v','m','w','b'].map(t=>`<button class="btn" data-add="${t}">+ ${TNAME[t]}</button>`).join('')}</div></div>`}
   </div>
   ${xpGive()}
   ${STG ? '' : `  <div class="hgrip" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the party strip. Double-tap to reset." title="Drag to resize · double-tap to reset"><em>Marching order</em><span></span><em>${corrNow()?'Corridor: 1–2 fight':'Drag ≡ to reorder'}</em></div>
