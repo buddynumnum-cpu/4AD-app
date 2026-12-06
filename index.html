@@ -306,6 +306,25 @@ tr:first-child td{border-top:1px solid var(--ink)}
 #goform span{display:flex;gap:6px;align-items:center}
 .opts .small{padding:4px 12px 8px}
 
+/* ---------- book search ---------- */
+.bfind{display:none}
+.book.rail .bfind{display:flex;align-items:center;gap:8px;flex:none;min-height:52px;margin:8px 8px 0;padding:0 12px;border:2px solid var(--ink);background:none;color:var(--ink);font:800 17px var(--f-disp);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.book.rail .bfind:active{background:var(--press)}
+.findp{position:absolute;left:6px;right:6px;top:6px;bottom:62px;z-index:7;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--hot)}
+.findp[hidden]{display:none}
+.findf{display:flex;gap:6px;align-items:center;padding:8px;border-bottom:1px solid var(--rule)}
+.findf input{flex:1;min-width:0;height:48px;font-size:18px;padding:0 12px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:0}
+.findseg{display:flex;gap:6px;padding:8px 8px 4px}
+.findseg button{flex:1;min-height:44px;border:2px solid var(--rule);background:none;color:var(--ink2);font:700 15px var(--f-disp);text-transform:uppercase;letter-spacing:.04em}
+.findseg button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.findst{padding:6px 12px;font-size:15px;color:var(--ink2);min-height:30px}
+.findr{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 8px}
+.findr .fgh{font:800 14px var(--f-disp);text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);padding:10px 4px 4px}
+.fres{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:start;width:100%;min-height:56px;padding:10px 8px;margin:0 0 6px;border:2px solid var(--rule);background:none;color:var(--ink);text-align:left;font:inherit;font-size:15px;line-height:1.35;cursor:pointer}
+.fres:active{background:var(--press)}
+.fres b.fpg{font:800 19px var(--f-disp);white-space:nowrap}
+.fres mark{background:#F4C430;color:#111;padding:0 1px}
+.fres small{display:block;color:var(--ink2);font-size:13px;margin-top:2px}
 /* ---------- toast ---------- */
 .toast{position:fixed;left:50%;bottom:80px;z-index:60;display:flex;align-items:center;gap:12px;max-width:min(560px,calc(100% - 24px));padding:6px 6px 6px 16px;min-height:56px;background:var(--ink);color:var(--paper);border-radius:2px;font-size:16px;line-height:1.3;opacity:0;transform:translate(-50%,8px);pointer-events:none;visibility:hidden;transition:opacity 180ms var(--ease),transform 180ms var(--ease)}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto;visibility:visible}
@@ -1769,6 +1788,15 @@ html.no-abyss a[href="#abyss"],html.no-abyss section#abyss{display:none}
 .needA p{max-width:34em;margin:0}
 .book.onab .pager .where{box-shadow:inset 0 -4px 0 var(--s-abyss)}
 .say.abx{border-left:4px solid var(--s-abyss);padding-left:10px}
+.cusl{margin-top:2px}
+.cusp{margin:6px 0 10px;padding:8px 10px;border:2px solid var(--rule)}
+.cush{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.cusr{display:grid;grid-template-columns:minmax(80px,1fr) auto auto minmax(150px,auto);align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--rule)}
+.cusn{font:800 17px var(--f-disp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cusg{display:flex;align-items:center;gap:6px}.cusg .lbl{margin-right:2px}
+.cusg .btn{min-width:46px;min-height:46px;font-size:22px;padding:0}
+.cusv{min-width:30px;text-align:center;font:800 20px var(--f-num)}
+.cusnote{margin-top:6px;text-transform:none;letter-spacing:0}
 .ctxline.abx{margin-top:8px;padding-top:8px;border-top:1px dashed var(--rule)}
 .csec.xsk{border-left:4px solid var(--s-abyss);padding-left:10px}
 .xskadd{margin-top:8px;gap:8px;flex-wrap:wrap}
@@ -1792,6 +1820,11 @@ html.no-abyss a[href="#abyss"],html.no-abyss section#abyss{display:none}
 .lbbtns{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
 .lbk.done{opacity:.75;pointer-events:none}
 .tables .tgrp{grid-column:1/-1;margin-top:10px;padding-top:8px;border-top:1px solid var(--rule);color:var(--s-abyss)}
+.tables .tgrp.qlh{color:var(--ink2)}
+.qlseg{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:2px 0 4px}
+.book:not(.rail) .qlseg{display:flex;flex-wrap:wrap}
+.qlseg button{min-height:44px;padding:0 8px;border:2px solid var(--rule);background:none;color:var(--ink2);font:800 14px var(--f-disp);text-transform:uppercase;letter-spacing:.04em}
+.qlseg button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
 .tables .tgrp.tfirst{margin-top:2px;padding-top:0;border-top:0}
 .gidx{grid-template-columns:repeat(8,minmax(0,1fr))}
 .gidx a{padding:6px 3px;font-size:14px}
@@ -2032,6 +2065,8 @@ html.no-abyss a[href="#abyss"],html.no-abyss section#abyss{display:none}
 .cfl{margin-top:16px}.cfrow{flex-wrap:wrap;gap:8px}
 .xdrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}.xdrow .xblk{min-height:58px;padding:0 16px}
 .xdoor.blk{border-style:dashed;border-color:var(--rule);cursor:default;opacity:.75}.xdoor.blk b{color:var(--ink2)}
+.xdedb{align-self:flex-start;margin-top:2px}.xdwhy{align-self:center;font-size:14px;color:var(--ink2);padding:0 6px}.xdoor.xded{cursor:default;opacity:1}
+.xdadd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}.xdadd .lbl{margin:0 4px 0 0}
 .xdoor.out{border-color:var(--ink)} .xdoor.out .xds{display:none}
 .xent{margin-top:12px}
 .xentb{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
@@ -2069,6 +2104,7 @@ html.no-abyss a[href="#abyss"],html.no-abyss section#abyss{display:none}
  <symbol id="i-pinned" viewBox="0 0 24 24"><path d="M7 3h10v18l-5-4l-5 4z" class="fill"/></symbol>
  <symbol id="i-fitp" viewBox="0 0 24 24"><path d="M4 2.5h16M4 21.5h16"/><path d="M8 5.5h8v13H8z"/></symbol>
  <symbol id="i-fitw" viewBox="0 0 24 24"><path d="M2.5 4v16M21.5 4v16"/><path d="M5.5 6h13v12h-13z"/></symbol>
+ <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></symbol>
  <symbol id="i-more" viewBox="0 0 24 24"><path d="M4 10.5h3v3H4zM10.5 10.5h3v3h-3zM17 10.5h3v3h-3z" class="fill"/></symbol>
  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 4L3.5 8.5L8 13"/><path d="M3.5 8.5h11a5.5 5.5 0 0 1 0 11H9"/></symbol>
  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></symbol>
@@ -2524,6 +2560,7 @@ html.no-abyss a[href="#abyss"],html.no-abyss section#abyss{display:none}
 
  <section class="book" id="book" aria-label="Rulebook">
   <div class="bktop" id="bktop">
+   <button class="bfind" id="findbtn2" type="button" aria-label="Search the books"><svg class="ic"><use href="#i-find"/></svg><span>Search</span></button>
    <div class="pins" id="pins" aria-label="Pinned pages"></div>
    <div class="tables" id="tables" aria-label="Tables for this environment"></div>
   </div>
@@ -2565,7 +2602,14 @@ html.no-abyss a[href="#abyss"],html.no-abyss section#abyss{display:none}
    <button class="ibtn notcompact" id="fit" aria-label="Fit width"><svg class="ic"><use href="#i-fitw"/></svg></button>
    <button class="ibtn notcompact" id="pinbtn" aria-label="Pin this page" aria-pressed="false"><svg class="ic"><use href="#i-pin"/></svg></button>
    <button class="ibtn compactonly" id="tblbtn" aria-label="Tables and recent pages" aria-expanded="false"><svg class="ic"><use href="#i-tables"/></svg></button>
+   <button class="ibtn" id="findbtn" aria-label="Search the books" aria-expanded="false" aria-controls="findp"><svg class="ic"><use href="#i-find"/></svg></button>
    <button class="ibtn" id="more" aria-label="Book options" aria-expanded="false" aria-controls="opts"><svg class="ic"><use href="#i-more"/></svg></button>
+  </div>
+  <div class="findp" id="findp" hidden role="dialog" aria-label="Search the books">
+   <form class="findf" id="findf" autocomplete="off"><input id="findq" type="search" placeholder="Search both books, e.g. wandering monsters" enterkeyhint="search" aria-label="Search words"><button class="btn solid" type="submit">Search</button><button class="ibtn" type="button" id="findx" aria-label="Close search"><svg class="ic"><use href="#i-x"/></svg></button></form>
+   <div class="findseg" role="group" aria-label="Which book"><button type="button" data-fb="both" aria-pressed="true">Both books</button><button type="button" data-fb="c" aria-pressed="false">4AD</button><button type="button" data-fb="a" aria-pressed="false">ATA</button></div>
+   <div class="findst" id="findst" aria-live="polite"></div>
+   <div class="findr" id="findr"></div>
   </div>
   <div class="opts" id="opts" hidden role="dialog" aria-label="Book options">
    <form class="orow" id="goform"><label for="go">Go to page (A46 = Abyss p.46)</label><span><input id="go" inputmode="numeric" placeholder="152" autocomplete="off"><button class="btn" type="submit">Open</button></span></form>
@@ -2855,6 +2899,17 @@ const tabchip = (n, b, cls='') => `<button class="tabchip ${cls}${isAb(b)?' ab':
 function renderPins(){ $('pins').innerHTML = pins.length ? `<span class="grpl">Pinned</span>` + pins.map(b=>tabchip(shortOf(b), b, 'pin')).join('') : ''; if(pdf||apdf) markCurIn($('pins')); }
 function markCurIn(el){ const b = page-OFF; el.querySelectorAll(`[data-p="${b}"]`).forEach(e=>e.classList.add('cur')); }
 let tblAb = null;
+/* quick links into the 4AD rulebook (Expanded Edition book pages) */
+const QL = {
+ cls: ['Classes', [['Acrobat',19],['Assassin',22],['Barbarian',24],['Bulwark',26],['Cleric',28],['Dwarf',30],['Druid',32],['Elf',34],['Gnome',36],['Halfling',40],['Illusionist',42],['Kukla',44],['Light Gladiator',49],['Mushroom Monk',51],['Paladin',55],['Ranger',57],['Rogue',60],['Swashbuckler',61],['Warrior',63],['Wizard',64],['Choosing a party',7]]],
+ mag: ['Magic', [['Spellcasting',67],['Wizard spells',68],['Random spell',69],['Druid spells',70],['Illusionist spells',73],['Scrolls',76],['Saves',77],['Stealth',78]]],
+ gear: ['Gear', [['Weapons',81],['Armor & light',83],['Healing & food',84],['Oil, nails, rituals',85],['Silver & charms',86],['Firearms',87],['Odd gear',88],['Loot & carrying',99],['Animal companions',115]]],
+ rule: ['Rules', [['Surprise',90],['Attacking',91],['Darkness',93],['Damage',94],['Morale',94],['Marching order',95],['Foe attacks',97],['Withdraw & flee',97],['Final Boss',105],['Fallen heroes',105],['Search',107],['Wandering',107],['Doors & clues',109],['Traps',110],['Madness',113],['Resting',114],['Experience',117],['Milestones',119],['Secrets',122],['Attack mods',147],['Defense mods',148],['Fiendish Foes',179]]]
+};
+let qlCat = store.get('qlcat', 'cls');
+function qlHTML(){ if(!QL[qlCat]) qlCat = 'cls';
+ return `<span class="grpl tgrp qlh">Rulebook quick links</span><div class="qlseg" role="group" aria-label="Quick links">${Object.entries(QL).map(([k,[n]])=>`<button type="button" data-qlc="${k}" aria-pressed="${k===qlCat}">${n}</button>`).join('')}</div>`
+  + QL[qlCat][1].map(([n,p])=>tabchip(n, p)).join(''); }
 function renderTables(){
  const ab = env==='a' || (!!apdf && isAb(page)); tblAb = isAb(page);
  const AL = [['Shapes',149], ...Object.entries(ENV.a), ['Secrets',1011], ['Skills',1014], ['Spells',1024], ['Hirelings',1026], ['Madness',1034], ['Costs',1064], ['Reactions',101], ['Initiative',146]];
@@ -2864,7 +2919,8 @@ function renderTables(){
   <label class="envline"><span class="grpl" style="width:auto;padding:0">Tables</span><select class="envsel" aria-label="Environment" disabled title="Set when the adventure starts; a Secret Passage changes it">${Object.entries(ENVNAME).map(([k,n])=>`<option value="${k}"${k===env?' selected':''}>${n}</option>`).join('')}</select></label>`
   + (ab && env!=='a' ? `<span class="grpl tgrp tfirst">Abyss</span>` : '')
   + list.map(([n,p])=>tabchip(n, p)).join('')
-  + (other.length ? `<span class="grpl tgrp">${ab ? 'Rulebook' : 'Abyss'}</span>` + other.map(([n,p])=>tabchip(n, p)).join('') : '');
+  + (other.length ? `<span class="grpl tgrp">${ab ? 'Rulebook' : 'Abyss'}</span>` + other.map(([n,p])=>tabchip(n, p)).join('') : '')
+  + qlHTML();
  renderRecent(); markCurIn($('tables')); if(pdf||apdf) chrome();
 }
 function setEnv(e){ if(!ENV[e]) return; env = e; store.set('env', e); renderTables(); document.dispatchEvent(new CustomEvent('kit:env', {detail:e})); }
@@ -2946,7 +3002,7 @@ function togglePin(b){
  store.set('pins', pins); chrome(); prerenderSoon();
 }
 $('pinbtn').addEventListener('click', ()=>{ if((pdf||apdf) && page-OFF>0) togglePin(page-OFF); });
-$('tables').addEventListener('click', e=>{ if(e.target.id==='pin2' && (pdf||apdf) && page-OFF>0){ closeTables(); togglePin(page-OFF); } });
+$('tables').addEventListener('click', e=>{ const q = e.target.closest('[data-qlc]'); if(q){ qlCat = q.dataset.qlc; store.set('qlcat', qlCat); renderTables(); return; } if(e.target.id==='pin2' && (pdf||apdf) && page-OFF>0){ closeTables(); togglePin(page-OFF); } });
 $('ztog').addEventListener('click', ()=>setZoom(zoom>1 ? 1 : 2));
 
 /* fit / zoom */
@@ -2965,6 +3021,75 @@ more.addEventListener('click', e=>{ e.stopPropagation(); opts.hidden ? openOpts(
 $('where').addEventListener('click', e=>{ e.stopPropagation(); openOpts(true); });
 document.addEventListener('click', e=>{ if(!opts.hidden && !opts.contains(e.target) && e.target!==more && !more.contains(e.target)) closeOpts(); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ if(!opts.hidden){ closeOpts(); more.focus(); } closeTables(); } });
+
+/* ---------- search the PDFs (text read once per book, kept on this device) ---------- */
+{ const fp = $('findp'), fb = $('findbtn'), fq = $('findq'), fst = $('findst'), fr = $('findr');
+  const IX = {c:{doc:null, t:null, busy:null}, a:{doc:null, t:null, busy:null}};
+  let which = store.get('findb', 'both'), lastQ = '', qT = 0;
+  const norm = s => String(s||'').toLowerCase().replace(/[‘’ʼ]/g,"'").replace(/[“”]/g,'"').replace(/[‐-―]/g,'-').replace(/ﬁ/g,'fi').replace(/ﬂ/g,'fl').replace(/\s+/g,' ');
+  const keyOf = k => k==='c' ? 'txtc' : 'txta';
+  async function build(k){ const doc = k==='c' ? pdf : apdf, I = IX[k]; if(!doc) return null;
+   if(I.doc===doc && I.t) return I.t; if(I.doc===doc && I.busy) return I.busy;
+   I.doc = doc; I.t = null;
+   I.busy = (async ()=>{ const id = 'v2:' + ((doc.fingerprints && doc.fingerprints[0]) || String(doc.numPages));
+    const saved = await idbGet(keyOf(k)); if(saved && saved.id===id && saved.n===doc.numPages && Array.isArray(saved.t)){ I.t = saved.t; return I.t; }
+    const t = [];
+    for(let i=1; i<=doc.numPages; i++){
+     if(i%10===1) status(`Reading ${k==='c'?'the rulebook':'the Abyss'} for search… page ${i} of ${doc.numPages} (only the first time)`);
+     try{ const pg = await doc.getPage(i), tc = await pg.getTextContent(); let out = '';
+      tc.items.forEach(it=>{ if(!it.str) { if(it.hasEOL) out += ' '; return; } out += it.str + (it.hasEOL ? '\n' : ''); });
+      t.push(out.replace(/-\n(?=[a-z])/g,'').replace(/\s+/g,' ').replace(/([a-z])- (?=[a-z])/g,'$1').trim()); try{ pg.cleanup(); }catch(_){} }
+     catch(e){ t.push(''); }
+     if(I.doc!==doc) return null; }
+    I.t = t; idbPut({id, n:doc.numPages, t}, keyOf(k)); return t; })();
+   const r = await I.busy; I.busy = null; return r; }
+  function status(m){ fst.textContent = m; }
+  function label(k, i){ // i = 0-based PDF page index
+   if(k==='c'){ const b = i+1-OFF; return {b, lab: b>0 ? 'p.'+b : 'PDF '+(i+1), go: i+1}; }
+   const v = AOFF + i + 1, b = v - OFF; return {b, lab: b>AB ? 'A'+(b-AB) : 'PDF '+(i+1), go: v}; }
+  function snip(raw, words, phrase){ const low = norm(raw); let at = phrase ? low.indexOf(phrase) : -1;
+   if(at<0) at = Math.min(...words.map(w=>{ const j = low.indexOf(w); return j<0 ? 1e9 : j; }));
+   if(at>=1e9) at = 0;
+   let a = Math.max(0, at-70), z = Math.min(raw.length, at+150);
+   while(a>0 && raw[a-1]!==' ' && at-a<90) a--; while(z<raw.length && raw[z]!==' ' && z-at<190) z++;
+   let txt = esc((a>0?'… ':'') + raw.slice(a, z).trim() + (z<raw.length?' …':''));
+   const pats = [...new Set(words)].sort((x,y)=>y.length-x.length).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+   if(pats.length) txt = txt.replace(new RegExp('\\b('+pats.join('|')+')','gi'), '<mark>$1</mark>');
+   return txt; }
+  async function run(q){ q = q.trim(); lastQ = q; const nq = norm(q).replace(/^"|"$/g,'').trim();
+   if(nq.length<2){ fr.innerHTML = ''; status(!pdf && !apdf ? 'Open your PDFs first (Guide or the book menu).' : 'Type a word or two, then Search.'); return; }
+   const words = nq.split(' ').filter(w=>w.length>1 || /\d/.test(w)), ks = (which==='both' ? ['c','a'] : [which]).filter(k=>k==='c' ? pdf : apdf);
+   if(!ks.length){ fr.innerHTML = ''; status(which==='a' ? 'The Abyss PDF isn’t loaded yet.' : 'The rulebook PDF isn’t loaded yet.'); return; }
+   const out = []; let total = 0;
+   for(const k of ks){ const t = await build(k); if(lastQ!==q) return; if(!t) continue;
+    const hits = [], rx = w => new RegExp('(?:^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'g'), WR = words.map(rx), PR = rx(nq);
+    t.forEach((raw, i)=>{ const low = norm(raw); if(!WR.every(r=>{ r.lastIndex = 0; return r.test(low); })) return;
+     PR.lastIndex = 0; const ph = words.length>1 && PR.test(low); let n = 0; WR.forEach(r=>{ r.lastIndex = 0; while(n<50 && r.exec(low)) n++; });
+     hits.push({i, sc:(ph?1000:0)+n, ph}); });
+    hits.sort((x,y)=>y.sc-x.sc || x.i-y.i); total += hits.length;
+    if(hits.length){ out.push(`<div class="fgh">${k==='c'?'Four Against Darkness':'Four Against the Abyss'} · ${hits.length} page${hits.length>1?'s':''}</div>`);
+     hits.slice(0, 40).forEach(h=>{ const L = label(k, h.i), nm = L.b>0 ? nameOf(L.b) : '';
+      out.push(`<button class="fres" type="button" data-fgo="${L.go}" data-fb="${L.b}"><b class="fpg">${L.lab}</b><span>${snip(t[h.i], words, words.length>1?nq:'')}${nm?`<small>${esc(nm)}</small>`:''}</span></button>`); });
+     if(hits.length>40) out.push(`<div class="findst">${hits.length-40} more pages match. Add another word to narrow it down.</div>`); } }
+   fr.innerHTML = out.join(''); fr.scrollTop = 0;
+   status(total ? `${total} page${total>1?'s':''} with “${q}”${words.length>1?' (exact phrase first)':''}. Tap one to open it.` : `Nothing found for “${q}”. Try fewer or shorter words.`); }
+  function segSync(){ fp.querySelectorAll('[data-fb]').forEach(b=>{ if(b.closest('.findseg')) b.setAttribute('aria-pressed', String(b.dataset.fb===which)); }); }
+  function openFind(){ closeOpts(); closeTables(); fp.hidden = false; fb.setAttribute('aria-expanded','true'); segSync();
+   if(!fr.innerHTML) status(!pdf && !apdf ? 'Open your PDFs first (Guide or the book menu).' : 'Type a word or two, then Search. Page links open in the book.');
+   setTimeout(()=>{ try{ fq.focus({preventScroll:true}); fq.select(); }catch(_){} }, 30);
+   if(pdf) build('c'); }
+  function closeFind(){ if(fp.hidden) return; fp.hidden = true; fb.setAttribute('aria-expanded','false'); try{ fq.blur(); }catch(_){} }
+  fb.addEventListener('click', e=>{ e.stopPropagation(); fp.hidden ? openFind() : closeFind(); });
+  $('findbtn2').addEventListener('click', e=>{ e.stopPropagation(); fp.hidden ? openFind() : closeFind(); });
+  $('findx').addEventListener('click', closeFind);
+  $('findf').addEventListener('submit', e=>{ e.preventDefault(); try{ fq.blur(); }catch(_){} run(fq.value); });
+  fq.addEventListener('input', ()=>{ clearTimeout(qT); qT = setTimeout(()=>{ const ks = (which==='both'?['c','a']:[which]); if(ks.every(k=>IX[k].t || !(k==='c'?pdf:apdf))) run(fq.value); }, 300); });
+  fp.addEventListener('click', e=>{ const sg = e.target.closest('.findseg [data-fb]'); if(sg){ which = sg.dataset.fb; store.set('findb', which); segSync(); if(fq.value.trim()) run(fq.value); return; }
+   const r = e.target.closest('[data-fgo]'); if(!r) return; const b = +r.dataset.fb, go = +r.dataset.fgo;
+   closeFind();
+   if(b>0) jump(b); else { if(docOf(page)) pushHist({p:page, v:'book'}); if(narrow() && view!=='book') setView('book'); show(go, 0); } });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeFind(); });
+}
 $('goform').addEventListener('submit', e=>{ e.preventDefault(); const v = $('go').value.trim(), am = /^a(?:ta)?\s*p?\.?\s*(\d+)/i.exec(v), n = am ? AB + +am[1] : parseInt(v, 10); $('go').value = ''; closeOpts(); if(n>0) jump(n); });
 
 /* tables sheet on phones */
@@ -3659,7 +3784,13 @@ function afterRemove(h, g, wasOn){ if(!wasOn || (h.gear||[]).includes(g)) return
 const isOn = (h, g) => { const sl = slotOf(g); return sl==='ring' ? true : sl ? worn(h, sl)===g : false; };
 const carries = (h, name) => (h.gear||[]).some(x=>gbase(x)===name);
 
-function stats(h){
+/* custom +X to Attack / Defense (h.cus = {a, d, keep}); cleared when a fight ends unless keep */
+function cusAdd(h, r){ const c = h.cus; if(!c || (!c.a && !c.d)) return r;
+ if(c.a){ r.A.push([c.keep ? 'Custom bonus (kept)' : 'Custom bonus (this fight)', c.a, !c.keep]); r.atk += c.a; if(!c.keep) r.fightA = true; }
+ if(c.d){ r.D.push([c.keep ? 'Custom bonus (kept)' : 'Custom bonus (this fight)', c.d, !c.keep]); r.def += c.d; if(!c.keep) r.fightD = true; }
+ return r; }
+function stats(h){ return cusAdd(h, stats0(h)); }
+function stats0(h){
  if(isPet(h)) return petStats(h);
  const L = h.lvl, eq = h.eq || eqFor(h.cls), w = WEAP[eq.main] || WEAP.None, ranged = w[1][0]==='r', twoH = w[1].length > 1, melee2 = w[1]==='m2';
  const C0 = ctxNow(), C = C0 || {}, tr = h.traits || [], A = [], D = [], notes = [];
@@ -3734,7 +3865,7 @@ function setLevel(h, l){
  syncUses(h);
  fitSlots(h);
 }
-function resetCombat(){ const out = []; S.enc.chant = ''; S.enc.weak = false; S.enc.round = null; S.enc.ph = null; padFor = -1; healFrom = ''; padXReset();
+function resetCombat(){ const out = []; S.heroes.forEach(h=>{ if(h.cus && !h.cus.keep && (h.cus.a || h.cus.d)){ out.push(`${who(h)}: custom bonus cleared`); delete h.cus; } }); S.enc.chant = ''; S.enc.weak = false; S.enc.round = null; S.enc.ph = null; padFor = -1; healFrom = ''; padXReset();
  S.heroes.forEach(h=>{ if(h.out){ h.out = false; out.push(`${who(h)} rejoins the party`); } h.rl = 0; });
  if(S.enc.gun){ out.push('A firearm was fired: the next Wandering Monster roll is 1 higher (p.87)'); } S.enc.gun = false; S.enc.tg = {}; S.enc.tas = {};
  S.heroes.forEach(h=>{ if(h.fx){ const bp = h.fx.bf || h.fx.bpen; h.fx = bp ? {bpen:true} : {}; if(bp) out.push(`${who(h)}: −1 Attack for 6 rooms after Berserk Fighting (switch it off when it ends)`); } });
@@ -4483,8 +4614,21 @@ function gHTML(g,j){
   ${more}
  </div>`;
 }
+let openCus = false;
+function cusHTML(){ const H = S.heroes.filter(h=>h.life>0), sg = v => v>0 ? '+'+v : v<0 ? '−'+(-v) : '0';
+ const act = S.heroes.filter(h=>h.cus && (h.cus.a || h.cus.d));
+ if(!openCus) return `<div class="ctxline cusl"><span class="lbl">Custom bonuses:</span> ${act.length ? act.map(h=>`<b>${esc(who(h))}</b> ${h.cus.a?`Attack ${sg(h.cus.a)}`:''}${h.cus.a&&h.cus.d?', ':''}${h.cus.d?`Defense ${sg(h.cus.d)}`:''}${h.cus.keep?' <span class="lbl">(kept)</span>':''}`).join(' · ') : 'none'} <button class="btn sm" data-cusopen>${act.length?'Change':'Add +X'}</button></div>`;
+ return `<div class="cusp"><div class="cush"><span class="lbl">Custom bonuses · added to the hero’s Attack and Defense rolls</span><button class="btn sm solid" data-cusopen>Done</button></div>
+  ${H.map(h=>{ const c = h.cus || {}, v = c.a||0, w = c.d||0;
+   return `<div class="cusr"><b class="cusn">${esc(who(h))}</b>
+    <span class="cusg"><span class="lbl">Attack</span><button class="btn sm" data-hid="${h.id}" data-cuv="a" data-v="-1" aria-label="${esc(who(h))} Attack −1">−</button><b class="cusv">${sg(v)}</b><button class="btn sm" data-hid="${h.id}" data-cuv="a" data-v="1" aria-label="${esc(who(h))} Attack +1">+</button></span>
+    <span class="cusg"><span class="lbl">Defense</span><button class="btn sm" data-hid="${h.id}" data-cuv="d" data-v="-1" aria-label="${esc(who(h))} Defense −1">−</button><b class="cusv">${sg(w)}</b><button class="btn sm" data-hid="${h.id}" data-cuv="d" data-v="1" aria-label="${esc(who(h))} Defense +1">+</button></span>
+    <button class="btn sm${c.keep?' solid':''}" data-hid="${h.id}" data-cuk aria-pressed="${!!c.keep}" ${v||w?'':'disabled'}>${c.keep?'Kept after fights':'This fight only'}</button></div>`; }).join('')}
+  <div class="lbl cusnote">“This fight only” clears when the fight ends. Tap it to keep the bonus until you set it back to 0.</div></div>`; }
 function ctxHTML(){
  const C = ctxNow(); if(!C) return '';
+ return ctxHTML0(C) + cusHTML(); }
+function ctxHTML0(C){
  const on = CTX.filter(([k])=>C[k]);
  if(!openCtx) return `<div class="ctxline"><span class="lbl">This fight:</span> ${on.length ? on.map(([k,l])=>`<b>${l}</b>${C['_auto_'+k]?' <span class="lbl">(auto)</span>':''}`).join(', ') : 'no special modifiers'} <button class="btn sm" data-ctxopen>Change</button></div>`;
  return `<div class="ctxline"><span class="lbl">This fight:</span>${CTX.map(([k,l])=>`<button class="cx${C[k]?' on':''}" data-cx="${k}" aria-pressed="${!!C[k]}">${l}${C['_auto_'+k]?'<i>auto</i>':''}</button>`).join('')}<button class="btn sm" data-ctxopen>Done</button></div>`;
@@ -4696,15 +4840,25 @@ function tileBrief(t, i){ const o = [], F = t.fights||[];
  if(t.rest && t.rest.done) o.push(['rest', 'Rested here']);
  if(!o.length) o.push(['empty', t.start ? 'The way in and out of the dungeon' : (t.r && t.r.c ? esc(CLAB[t.r.c]||t.r.c) : 'Nothing written down')]);
  return o; }
+let xdEdit = -1;
+function doorEditHTML(t, i){ const X = xs(), D = t.doors||[];
+ const rows = D.map((d,k)=>{ const linked = d.to!==null && d.to!==undefined && X.tiles[d.to], ent = k===t.ent && t.from;
+  const what = linked ? (X.tiles[d.to].start ? 'leads to the start' : `leads to tile ${d.to}`) : d.blk ? 'blocked' : 'unexplored';
+  const why = linked || ent ? (ent ? 'The way you came in' : 'Linked to another tile') : D.length<2 ? 'Last door' : '';
+  return `<div class="xdrow"><div class="xdoor blk xded"><span class="xdt"><b>${esc(doorName(t,k))}</b><small>${esc(what)}</small></span></div>${why ? `<span class="xdwhy">${esc(why)}</span>` : `<button class="btn sm" data-xdrm="${k}">Remove</button>`}</div>`; }).join('');
+ return `<div class="xdoors"><div class="lolbl">Edit doors · add or remove ways out of this ${t.start?'tile':t.kind==='corr'?'corridor':'room'}</div>${rows}
+  <div class="xdadd"><span class="lbl">Add a door on the</span>${['N','E','S','W'].map(s=>`<button class="btn" data-xdadd="${s}">+ ${SIDEN[s]}</button>`).join('')}</div>
+  <button class="btn solid" data-xded>Done editing doors</button></div>`; }
 function doorsHTML(t, i, lead){ const X = xs(), D = t.doors||[];
  if(!D.length) return '';
+ if(xdEdit===X.tiles.indexOf(t)) return doorEditHTML(t, i);
  const rows = D.map((d,k)=>{ if(d.to!==null && d.to!==undefined && X.tiles[d.to]){ const tt = X.tiles[d.to], tags = tlTags(tt).filter(([c])=>c!=='grey').map(([,l])=>l);
    const sub = d.to===(t.from && t.from.t) && k===t.ent ? 'The way you came in' : (tags[0] || (tt.start ? 'The way out of the dungeon' : (tt.r && tt.r.c ? (CLAB[tt.r.c]||tt.r.c) : '')));
    return `<button class="xdoor" data-xdoor="${k}"><span class="xdt"><b>${tt.start?'Start':`Tile ${d.to}`} · ${tt.start?'Entrance':tt.kind==='corr'?'Corridor':'Room'}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><span class="xda" aria-hidden="true">→</span></button>`; }
   if(d.blk) return `<div class="xdrow"><div class="xdoor blk"><span class="xdt"><b>Blocked</b><small>Runs off the edge of your map</small></span><span class="xda" aria-hidden="true">✕</span></div><button class="btn sm xblk" data-xblk="${k}" aria-pressed="true">Unblock</button></div>`;
   return `<div class="xdrow"><button class="xdoor new" data-xdoor="${k}"><span class="xdt"><b>Unexplored</b><small>Place a new tile here</small></span><span class="xda" aria-hidden="true">+</span></button><button class="btn sm xblk" data-xblk="${k}" aria-pressed="false">Blocked</button></div>`; }).join('');
  const open = D.filter(d=>(d.to===null || d.to===undefined) && !d.blk).length, blk = D.filter(d=>(d.to===null || d.to===undefined) && d.blk).length;
- return `<div class="xdoors"><div class="lolbl">${lead || 'Where next?'} This ${t.start?'tile':t.kind==='corr'?'corridor':'room'} has ${D.length} way${D.length>1?'s':''} out${open?` · ${open} unexplored`:''}${blk?` · ${blk} blocked`:''}</div>${rows}${t.start ? `<button class="xdoor out" data-xout><b class="xds">⇱</b><span class="xdt"><b>Leave the dungeon</b><small>Back to town</small></span><span class="xda" aria-hidden="true">→</span></button>` : ''}</div>`; }
+ return `<div class="xdoors"><div class="lolbl">${lead || 'Where next?'} This ${t.start?'tile':t.kind==='corr'?'corridor':'room'} has ${D.length} way${D.length>1?'s':''} out${open?` · ${open} unexplored`:''}${blk?` · ${blk} blocked`:''}</div>${rows}<button class="btn sm xdedb" data-xded>Add or remove doors</button>${t.start ? `<button class="xdoor out" data-xout><b class="xds">⇱</b><span class="xdt"><b>Leave the dungeon</b><small>Back to town</small></span><span class="xda" aria-hidden="true">→</span></button>` : ''}</div>`; }
 function entryHTML(t){ if(!t.from || !(t.doors||[]).length) return '';
  const X = xs(), ft = X.tiles[t.from.t], fd = ft && ft.doors && ft.doors[t.from.d];
  return `<div class="xent"><div class="lolbl">Which door did you come in through?${fd?` (from ${ft.start?'the start':`tile ${t.from.t}`}'s ${esc(doorName(ft, t.from.d)).toLowerCase()} door)`:''}</div>
@@ -4760,6 +4914,13 @@ function exploreClick(d){
  const X = xs(), t = xtile();
  if(d.xnew){ X.walk = false; X.tiles.push(d.xnew==='start' ? {start:true, r:{}, at:Date.now()} : {kind:'room', r:{}, fought:{}, at:Date.now()}); X.cur = X.tiles.length-1; X.back = undefined; return d.xnew==='start' ? 'Starting tile drawn' : `Tile ${X.cur}`; }
  if(d.xgo!==undefined){ X.cur = +d.xgo; X.walk = false; xdelAsk = -1; requestAnimationFrame(()=>{ const m = document.querySelector('.xsmain') || pbody; m.scrollTo({top:0, behavior: still()?'auto':'smooth'}); }); return null; }
+ if('xded' in d){ const me = X.cur; xdEdit = xdEdit===me ? -1 : me; return null; }
+ if(d.xdadd){ if(!t || !t.doors || !SIDEN[d.xdadd]) return undefined; t.doors.push({s:d.xdadd, to:null}); t.cdoors = true; return `${t.start?'Start':`Tile ${X.cur}`}: added a ${SIDEN[d.xdadd].toLowerCase()} door`; }
+ if(d.xdrm!==undefined){ const k = +d.xdrm, D = t && t.doors, dd = D && D[k]; if(!dd || D.length<2 || (dd.to!==null && dd.to!==undefined) || (k===t.ent && t.from)) return undefined;
+  const nm = String(doorName(t, k)||'').toLowerCase(), me = X.cur; D.splice(k, 1); t.cdoors = true;
+  if(t.ent!==undefined && t.ent!==null){ if(t.ent===k) t.ent = null; else if(t.ent>k) t.ent--; }
+  X.tiles.forEach(o=>{ if(o.from && o.from.t===me && o.from.d>k) o.from.d--; });
+  return `${t.start?'Start':`Tile ${me}`}: removed the ${nm} door`; }
  if(d.xblk!==undefined){ const dd = t && t.doors && t.doors[+d.xblk]; if(!dd || (dd.to!==null && dd.to!==undefined)) return undefined; dd.blk = !dd.blk; if(!dd.blk) delete dd.blk; return `${t.start?'Start':`Tile ${X.cur}`}: ${String(doorName(t, +d.xblk)||'').toLowerCase()} door ${dd.blk?'blocked (map edge)':'unblocked'}`; }
  if(d.xdoor!==undefined){ const k = +d.xdoor, dd = t && t.doors && t.doors[k]; if(!dd || dd.blk) return undefined; const from = X.cur;
   if(dd.to!==null && dd.to!==undefined && X.tiles[dd.to]){ const tt = X.tiles[dd.to]; X.cur = dd.to; X.walk = true; X.back = undefined; tt.passes = tt.passes || []; tt.passes.push({res:'', at:Date.now()}); xtop();
@@ -6863,7 +7024,9 @@ function secPickHTML(){ if(!secPick) return ''; const live = S.heroes.filter(h=>
   <div class="secgrid">${SECRETS.map(([k,l,p])=>`<button class="btn sm" data-secok="${k}" ${SECOK(k, who0)?'':'disabled'}>${esc(l)}</button>`).join('')}</div>
   <div class="say">New spell: spellcasters only. Increase of power: casters and clerics. Bloodline of dragon-slayers: barbarians and dwarves. Recipe for a potion: only once the party has beaten 2 Major Foes, and it costs 50gp.</div>
   <div class="row"><button class="btn sm" data-secno>Cancel</button></div></div>`; }
+const SECHERO = new Set(['nspell','power','dragon','diet']);
 function secChipX(s, i){ const h = byId(s.hid);
+ if(SECHERO.has(s.k) && !h){ const can = S.heroes.filter(x=>!isRet(x) && SECOK(s.k, x)); return `${s.v?`: ${esc(s.v)}`:''} <select data-sechid="${i}" aria-label="Which hero has it"><option value="">Which hero has it?</option>${can.map(x=>`<option value="${x.id}">${esc(who(x))}</option>`).join('')}</select>`; }
  if(s.k==='nspell' && !s.v) return ` <input class="secin" data-secv="${i}" list="spl89" placeholder="Which spell?" aria-label="Which spell">`;
  if(s.k==='power' && !s.v && h) return ` <select data-secv="${i}" aria-label="Which spell or Prayer"><option value="">Which one?</option>${(h.cls==='Cleric' ? ['Healing','Blessing'] : knownSpells(h)).map(x=>`<option>${esc(x)}</option>`).join('')}</select>`;
  if(s.k==='name' && !s.v) return ` <select data-secv="${i}" aria-label="Angel or demon"><option value="">Angel or demon?</option><option value="angel">Angel</option><option value="demon">Demon</option></select>`;
@@ -6926,7 +7089,7 @@ function rulesHandle(d, h, b){ const X = xs(), t = xtile();
  { const c9 = classHandle(d); if(c9!==undefined) return c9; }
  if('secret' in d){ secPick = true; return null; }
  if('secno' in d){ secPick = false; return null; }
- if(d.secok){ const w = byId(K.store.get('secwho','')) || S.heroes.find(x=>x.life>0); if(!w || S.p.clues<3) return null; S.p.clues -= 3; if(OPT().xp==='old') S.xpOld = (S.xpOld||0) + tierOf(w.lvl)*100; else if(OPT().xp!=='slow') S.p.xp++; secPick = false;
+ if(d.secok){ const w0 = byId(K.store.get('secwho','')), w = (w0 && w0.life>0 && !isRet(w0) ? w0 : null) || S.heroes.find(x=>x.life>0 && !isRet(x)); if(!w || S.p.clues<3) return null; S.p.clues -= 3; if(OPT().xp==='old') S.xpOld = (S.xpOld||0) + tierOf(w.lvl)*100; else if(OPT().xp!=='slow') S.p.xp++; secPick = false;
   const s = {k:d.secok, hid:w.id}; secrets().push(s); if(d.secok==='recipe') payParty(50, w); return `${who(w)} reveals ${SECNAME[d.secok]}${OPT().xp==='slow'?'':': +1 XP roll'}`; }
  if(d.secangel){ const s = useSec('name'); if(!s) return null; if(d.secangel==='trap') return 'The angel lifts you out of the trapdoor'; const x = byId(d.secangel); x.life = x.max; return `The angel heals ${who(x)} to full`; }
  if(d.secuse){ const g = S.enc.g[+d.g];
@@ -6950,6 +7113,7 @@ function rulesHandle(d, h, b){ const X = xs(), t = xtile();
  return undefined; }
 function rulesChange(t, d, h){
  if('secwho' in d){ K.store.set('secwho', t.value); render(); return true; }
+ if(d.sechid!==undefined){ const s = secrets()[+d.sechid], x = byId(t.value); if(!s || !x) return true; s.hid = x.id; secApply(s); render(); commit(`${SECNAME[s.k]}${s.v?`: ${s.v}`:''} goes to ${who(x)}`); return true; }
  if(d.secv!==undefined){ const s = secrets()[+d.secv]; if(!s || !t.value.trim()) return true; s.v = t.value.trim(); secApply(s); render(); commit(`${SECNAME[s.k]}: ${s.v}`); return true; }
  if('secht' in d){ if(!t.value) return true; useSec('htreas'); lootAdhoc('Location of a hidden treasure'); addTok({n:'Gold', gold:(+t.value)*10}); sub = 'fight'; K.store.set('psub', sub); render(); commit(`Hidden treasure: ${(+t.value)*10}gp`); return true; }
  if('secmi' in d){ if(!t.value) return true; const [e,i,j] = t.value.split(':'), sp0 = LM[e].r[+i], sp = j!==undefined ? sp0.pick[+j] : sp0; useSec('mitem'); lootAdhoc('Location of a magic item'); tokFromSpec(sp, {}); sub = 'fight'; K.store.set('psub', sub); render(); commit(`Hidden magic item: ${sp.i}`); return true; }
@@ -7257,6 +7421,10 @@ function handle(b, d, h){
  if('gmore' in d){ openGrp.has(j) ? openGrp.delete(j) : openGrp.add(j); return null; }
  if('grm' in d){ if(g.met) S.p.major = Math.max(0, S.p.major-1); G.splice(j,1); openGrp.clear(); return `Removed ${g.name||TNAME[g.t]}`; }
  if('ctxopen' in d){ openCtx = !openCtx; return null; }
+ if('cusopen' in d){ openCus = !openCus; return null; }
+ if(d.cuv && h){ const c = h.cus = h.cus || {a:0, d:0}, k = d.cuv==='d' ? 'd' : 'a'; c[k] = clamp((c[k]||0) + +d.v, -9, 9); if(!c.a && !c.d) delete h.cus;
+  const v = (h.cus && h.cus[k]) || 0; return `${who(h)}: custom ${k==='a'?'Attack':'Defense'} ${v>0?'+'+v:v<0?'−'+(-v):'0'}`; }
+ if('cuk' in d && h && h.cus){ h.cus.keep = !h.cus.keep; return `${who(h)}: custom bonus ${h.cus.keep?'kept after fights':'for this fight only'}`; }
  if(d.gstartb && g){ g.start = d.gstartb; return `${g.name||TNAME[g.t]}: ${({attack:'we attack now',react:'we wait and roll their Reaction',surprise:'they surprised us'})[d.gstartb]}`; }
  if('gstartopen' in d){ const j = +d.g; startOpen.has(j) ? startOpen.delete(j) : startOpen.add(j); return null; }
  if(d.cx){ const C = ctxNow(); S.enc.ctx = S.enc.ctx || {}; S.enc.ctx[d.cx] = !C[d.cx]; return `This fight: ${CTX.find(x=>x[0]===d.cx)[1]} ${S.enc.ctx[d.cx]?'on':'off'}`; }
