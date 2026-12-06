@@ -2066,6 +2066,7 @@ html.no-abyss a[href="#abyss"],html.no-abyss section#abyss{display:none}
 .xdrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}.xdrow .xblk{min-height:58px;padding:0 16px}
 .xdoor.blk{border-style:dashed;border-color:var(--rule);cursor:default;opacity:.75}.xdoor.blk b{color:var(--ink2)}
 .xdedb{align-self:flex-start;margin-top:2px}.xdwhy{align-self:center;font-size:14px;color:var(--ink2);padding:0 6px}.xdoor.xded{cursor:default;opacity:1}
+.xdrow3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.xdlink{min-height:58px;width:100%}
 .xdadd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}.xdadd .lbl{margin:0 4px 0 0}
 .xdoor.out{border-color:var(--ink)} .xdoor.out .xds{display:none}
 .xent{margin-top:12px}
@@ -4841,12 +4842,19 @@ function tileBrief(t, i){ const o = [], F = t.fights||[];
  if(!o.length) o.push(['empty', t.start ? 'The way in and out of the dungeon' : (t.r && t.r.c ? esc(CLAB[t.r.c]||t.r.c) : 'Nothing written down')]);
  return o; }
 let xdEdit = -1;
+function xdLinkSel(t, k){ const X = xs(), me = X.tiles.indexOf(t);
+ const o = X.tiles.map((tt,j)=>{ if(j===me || !tt.doors) return ''; const nm = tt.start ? 'Start' : `Tile ${j}`;
+  const free = tt.doors.map((d,dk)=>[d,dk]).filter(([d])=>d.to===null || d.to===undefined);
+  return `<optgroup label="${nm}${tt.start?'':tt.kind==='corr'?' · Corridor':' · Room'}">${free.map(([,dk])=>`<option value="${j}:${dk}">${nm} · its ${esc(String(doorName(tt,dk)).toLowerCase())} door</option>`).join('')}<option value="${j}:">${nm} (no door back)</option></optgroup>`; }).join('');
+ return o ? `<select class="xdlink" data-xdlink="${k}" aria-label="Link this door to a tile"><option value="">Link to a tile…</option>${o}</select>` : ''; }
 function doorEditHTML(t, i){ const X = xs(), D = t.doors||[];
  const rows = D.map((d,k)=>{ const linked = d.to!==null && d.to!==undefined && X.tiles[d.to], ent = k===t.ent && t.from;
   const what = linked ? (X.tiles[d.to].start ? 'leads to the start' : `leads to tile ${d.to}`) : d.blk ? 'blocked' : 'unexplored';
-  const why = linked || ent ? (ent ? 'The way you came in' : 'Linked to another tile') : D.length<2 ? 'Last door' : '';
-  return `<div class="xdrow"><div class="xdoor blk xded"><span class="xdt"><b>${esc(doorName(t,k))}</b><small>${esc(what)}</small></span></div>${why ? `<span class="xdwhy">${esc(why)}</span>` : `<button class="btn sm" data-xdrm="${k}">Remove</button>`}</div>`; }).join('');
- return `<div class="xdoors"><div class="lolbl">Edit doors · add or remove ways out of this ${t.start?'tile':t.kind==='corr'?'corridor':'room'}</div>${rows}
+  const why = linked || ent ? (ent ? 'The way you came in' : d.man ? '' : 'Linked to another tile') : D.length<2 ? 'Last door' : '';
+  const act = linked && d.man && !ent ? `<button class="btn sm" data-xdun="${k}">Unlink</button>` : why ? `<span class="xdwhy">${esc(why)}</span>` : `<button class="btn sm" data-xdrm="${k}">Remove</button>`;
+  const sel = linked ? '' : xdLinkSel(t, k);
+  return `<div class="xdrow${sel?' xdrow3':''}"><div class="xdoor blk xded"><span class="xdt"><b>${esc(doorName(t,k))}</b><small>${esc(what)}</small></span></div>${sel}${act}</div>`; }).join('');
+ return `<div class="xdoors"><div class="lolbl">Edit doors · add, remove or link ways out of this ${t.start?'tile':t.kind==='corr'?'corridor':'room'}</div>${rows}
   <div class="xdadd"><span class="lbl">Add a door on the</span>${['N','E','S','W'].map(s=>`<button class="btn" data-xdadd="${s}">+ ${SIDEN[s]}</button>`).join('')}</div>
   <button class="btn solid" data-xded>Done editing doors</button></div>`; }
 function doorsHTML(t, i, lead){ const X = xs(), D = t.doors||[];
@@ -4858,7 +4866,7 @@ function doorsHTML(t, i, lead){ const X = xs(), D = t.doors||[];
   if(d.blk) return `<div class="xdrow"><div class="xdoor blk"><span class="xdt"><b>Blocked</b><small>Runs off the edge of your map</small></span><span class="xda" aria-hidden="true">✕</span></div><button class="btn sm xblk" data-xblk="${k}" aria-pressed="true">Unblock</button></div>`;
   return `<div class="xdrow"><button class="xdoor new" data-xdoor="${k}"><span class="xdt"><b>Unexplored</b><small>Place a new tile here</small></span><span class="xda" aria-hidden="true">+</span></button><button class="btn sm xblk" data-xblk="${k}" aria-pressed="false">Blocked</button></div>`; }).join('');
  const open = D.filter(d=>(d.to===null || d.to===undefined) && !d.blk).length, blk = D.filter(d=>(d.to===null || d.to===undefined) && d.blk).length;
- return `<div class="xdoors"><div class="lolbl">${lead || 'Where next?'} This ${t.start?'tile':t.kind==='corr'?'corridor':'room'} has ${D.length} way${D.length>1?'s':''} out${open?` · ${open} unexplored`:''}${blk?` · ${blk} blocked`:''}</div>${rows}<button class="btn sm xdedb" data-xded>Add or remove doors</button>${t.start ? `<button class="xdoor out" data-xout><b class="xds">⇱</b><span class="xdt"><b>Leave the dungeon</b><small>Back to town</small></span><span class="xda" aria-hidden="true">→</span></button>` : ''}</div>`; }
+ return `<div class="xdoors"><div class="lolbl">${lead || 'Where next?'} This ${t.start?'tile':t.kind==='corr'?'corridor':'room'} has ${D.length} way${D.length>1?'s':''} out${open?` · ${open} unexplored`:''}${blk?` · ${blk} blocked`:''}</div>${rows}<button class="btn sm xdedb" data-xded>Edit doors</button>${t.start ? `<button class="xdoor out" data-xout><b class="xds">⇱</b><span class="xdt"><b>Leave the dungeon</b><small>Back to town</small></span><span class="xda" aria-hidden="true">→</span></button>` : ''}</div>`; }
 function entryHTML(t){ if(!t.from || !(t.doors||[]).length) return '';
  const X = xs(), ft = X.tiles[t.from.t], fd = ft && ft.doors && ft.doors[t.from.d];
  return `<div class="xent"><div class="lolbl">Which door did you come in through?${fd?` (from ${ft.start?'the start':`tile ${t.from.t}`}'s ${esc(doorName(ft, t.from.d)).toLowerCase()} door)`:''}</div>
@@ -4915,6 +4923,9 @@ function exploreClick(d){
  if(d.xnew){ X.walk = false; X.tiles.push(d.xnew==='start' ? {start:true, r:{}, at:Date.now()} : {kind:'room', r:{}, fought:{}, at:Date.now()}); X.cur = X.tiles.length-1; X.back = undefined; return d.xnew==='start' ? 'Starting tile drawn' : `Tile ${X.cur}`; }
  if(d.xgo!==undefined){ X.cur = +d.xgo; X.walk = false; xdelAsk = -1; requestAnimationFrame(()=>{ const m = document.querySelector('.xsmain') || pbody; m.scrollTo({top:0, behavior: still()?'auto':'smooth'}); }); return null; }
  if('xded' in d){ const me = X.cur; xdEdit = xdEdit===me ? -1 : me; return null; }
+ if(d.xdun!==undefined){ const k = +d.xdun, dd = t && t.doors && t.doors[k]; if(!dd || !dd.man || dd.to===null || dd.to===undefined) return undefined; const me = X.cur, tt = X.tiles[dd.to];
+  if(tt && tt.doors) tt.doors.forEach(o=>{ if(o.to===me && o.man) { o.to = null; delete o.man; } }); const was = dd.to; dd.to = null; delete dd.man;
+  return `${t.start?'Start':`Tile ${me}`}: ${String(doorName(t,k)).toLowerCase()} door unlinked from ${X.tiles[was] && X.tiles[was].start ? 'the start' : `tile ${was}`}`; }
  if(d.xdadd){ if(!t || !t.doors || !SIDEN[d.xdadd]) return undefined; t.doors.push({s:d.xdadd, to:null}); t.cdoors = true; return `${t.start?'Start':`Tile ${X.cur}`}: added a ${SIDEN[d.xdadd].toLowerCase()} door`; }
  if(d.xdrm!==undefined){ const k = +d.xdrm, D = t && t.doors, dd = D && D[k]; if(!dd || D.length<2 || (dd.to!==null && dd.to!==undefined) || (k===t.ent && t.from)) return undefined;
   const nm = String(doorName(t, k)||'').toLowerCase(), me = X.cur; D.splice(k, 1); t.cdoors = true;
@@ -7595,6 +7606,11 @@ party.addEventListener('change', e=>{ { const t0 = e.target; if(modChange(t0, t0
    if(val && !TILEDB[+val]){ shapeBad = {t: xs().cur, v: val}; render(); return; } shapeBad = null;
    if(val) tt.r.d66 = val; else delete tt.r.d66; const db = TILEDB[+val];
    if(db){ tt.kind = db[0]==='c' ? 'corr' : 'room'; setDoors(tt, db[1]); } render(); commit(`Tile ${xs().cur}: shape ${val||'cleared'}${db?` · ${db[0]==='c'?'corridor':'room'}, ${db[1].length} way${db[1].length>1?'s':''} out`:''}`); } return; }
+ if('xdlink' in d){ const X = xs(), tt = xtile(), k = +d.xdlink, dd = tt && tt.doors && tt.doors[k], [js, dks] = String(t.value).split(':'), j = +js, to = X.tiles[j];
+  if(!t.value || !dd || !to || j===X.cur || (dd.to!==null && dd.to!==undefined)) return true; const me = X.cur;
+  dd.to = j; dd.man = true; delete dd.blk; let back = '';
+  if(dks!=='' && dks!==undefined && to.doors && to.doors[+dks] && (to.doors[+dks].to===null || to.doors[+dks].to===undefined)){ const od = to.doors[+dks]; od.to = me; od.man = true; delete od.blk; back = ` (its ${String(doorName(to, +dks)).toLowerCase()} door)`; }
+  render(); commit(`${tt.start?'Start':`Tile ${me}`}: ${String(doorName(tt,k)).toLowerCase()} door links to ${to.start?'the start':`tile ${j}`}${back}`); return; }
  if('xstartshape' in d){ const tt = xtile(); if(tt && tt.start){ const v = +t.value.replace(/[^0-9]/g,'').slice(0,1); if(STARTDB[v]){ tt.r.d6 = String(v); setDoors(tt, STARTDB[v]); } else { delete tt.r.d6; } render(); commit(`Starting tile ${v||'cleared'}`); } return; }
  if('xjump' in d){ const v = t.value; if(v==='') return; const X = xs(); X.cur = +v; X.walk = false; X.back = undefined; render(); commit(`Jumped to ${X.tiles[X.cur].start?'the start':`tile ${X.cur}`}`); return; }
  if('xkind' in d){ const tt = xtile(); if(tt){ tt.kind = t.value; kindOpen = -1; render(); commit(`Tile ${xs().cur}: ${t.value==='corr'?'corridor':'room'}`); } return; }
