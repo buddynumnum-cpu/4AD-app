@@ -2028,6 +2028,7 @@ html.no-abyss a[href="#abyss"],html.no-abyss section#abyss{display:none}
 .xdoor.new{border-style:dashed;border-color:#F4C430}
 .xdoor.new .xds,.xdoor.new b,.xdoor.new .xda{color:#F4C430}
 .setb{overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}.setb .sseg{flex-wrap:wrap;max-width:100%}.setb .srow{min-width:0}.setb .srow>.row{flex-wrap:wrap;justify-content:flex-end}
+.xppet{display:flex;align-items:center;gap:10px;margin-top:8px;padding:6px 8px;border:1px solid var(--rule)}.xppet .xpk{min-width:72px}.xppet .xpps{flex:1;font-size:14px;color:var(--ink2)}.xppet.dead{opacity:.55}.xppet .xplife b{min-width:44px;text-align:center}
 .cfl{margin-top:16px}.cfrow{flex-wrap:wrap;gap:8px}
 .xdrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}.xdrow .xblk{min-height:58px;padding:0 16px}
 .xdoor.blk{border-style:dashed;border-color:var(--rule);cursor:default;opacity:.75}.xdoor.blk b{color:var(--ink2)}
@@ -3164,7 +3165,7 @@ const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const CLS = {
  Warrior:{b:6,u:[]}, Barbarian:{b:7,u:[['Rage','R']]}, Cleric:{b:4,u:[['Healing','3'],['Blessing','3']]},
  Dwarf:{b:5,u:[]}, Elf:{b:4,u:[],sl:'L'}, Halfling:{b:3,u:[['Luck','L+1'],['Nourishing meal','1']]},
- Rogue:{b:3,u:[]}, Wizard:{b:2,u:[],sl:'L+2'}, Other:{b:3,u:[]}, Retainer:{b:0,u:[]}
+ Rogue:{b:3,u:[]}, Wizard:{b:2,u:[],sl:'L+2'}, Other:{b:3,u:[]}, Retainer:{b:0,u:[]}, Pet:{b:0,u:[]}
 };
 const SPELLS = {
  Blessing:{p:68, t:'Lifts a curse or a stone effect. Always works. Not for elves.'},
@@ -3383,7 +3384,7 @@ const MON = {
     w:[['Doppelganger',2,0,'=5'],['Scimitar Monster',5,0,'=12'],['Acid Cube',3,0,'=6'],['Lurking Mantlebeast',3,0,'=5']],
     b:[['Chaos lord',3,0,'=7'],['Skeletal demon',4,0,'=8'],['Wraith',4,0,'=6'],['Large troll',5,0,'=7'],['Young red dragon',6,0,'=8']]}
 };
-const hclNow = () => Math.max(1, ...S.heroes.filter(h=>h.cls!=='Retainer').map(h=>h.lvl||1));
+const hclNow = () => Math.max(1, ...S.heroes.filter(h=>h.cls!=='Retainer' && h.cls!=='Pet').map(h=>h.lvl||1));
 const tierOf = l => l<=4?1 : l<=9?2 : l<=14?3 : l<=19?4 : 5;
 function monLife(f, hcl){ if(f[0]==='=') return +f.slice(1);
  const m = f.match(/^([TH])\+(\d+)(?:m(\d+))?$/); if(!m) return 6;
@@ -3415,7 +3416,49 @@ let S; try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){ S = null; }
 if(!S || !Array.isArray(S.heroes)) S = fresh();
 const byId = id => S.heroes.find(h=>h.id===id);
 /* hirelings (ATA p.26): retainers walk in the marching order as L0 characters with cls 'Retainer' */
-const isRet = h => !!h && h.cls==='Retainer';
+const isRet = h => !!h && (h.cls==='Retainer' || h.cls==='Pet');   // retainers and pets: not heroes (no XP, gold share, temple, bodies)
+const isPet = h => !!h && h.cls==='Pet';
+/* v11.2: animal companions (p.115) are characters: bought in Town, they join the marching order and fights */
+const PETS = {Hawk:{L:1,life:1,a:-1,d:2,corr:1}, Owl:{L:1,life:1,a:-1,d:2,corr:1}, Peacock:{L:0,life:1,a:-2,d:0,corr:1,m:-2}, Warhound:{L:1,life:2,a:1,d:0,m:1}, Wildcat:{L:1,life:2,a:0,d:1}, Warhorse:{L:2,life:3,a:1,d:1,mount:1}, Crow:{L:1,life:1,a:0,d:0}};
+const PETNOTE = {Hawk:'Can’t attack in corridors. Party +1 to orientation Saves; outdoors, the party is surprised 1-in-6 less often.',
+ Owl:'Can’t attack in corridors. Instead of attacking (at −1) it can give its master +1 spellcasting, or kill d6 rats or rat-like Vermin.',
+ Peacock:'Can’t attack in corridors. Morale −2. Its owner gets +1 to wooing Saves.',
+ Warhound:'Always fights, and stands beside its master in the marching order. Each time its master is hit, roll d6: on 5–6 the hound takes the hit. The party is surprised 1-in-6 less often. Morale +1. Dog armor (50gp) gives +1 Defense.',
+ Wildcat:'Instead of attacking, kills d6 rats or rat-like Vermin. Against other Foes it refuses to fight on a d6 roll of 1.',
+ Warhorse:'A mount, so it can carry gear. Outdoors only: +1 Attack to its rider in position 1.',
+ Crow:'Party +1 to Saves to disarm Traps or solve puzzles (crows don’t stack).'};
+const petKind = g => PETS[g.base||g.n] ? (g.base||g.n) : '';
+function petSync(){ const want = new Map();
+ S.heroes.filter(h=>!isRet(h)).forEach(h=>{ const G = h.gear || []; for(let i=0;i<G.length;i++){ const g = G[i]; if(!petKind(g)) continue;
+  while((g.q||1) > 1){ g.q--; G.splice(i+1, 0, {n:g.n, q:1, id:uid()}); } if(!g.id) g.id = uid(); want.set(g.id, [h, g]); } });
+ S.heroes.forEach(p=>{ if(!isPet(p)) return; const w = want.get(p.gid); if(w){ p.mid = w[0].id; want.delete(p.gid); } else p.dropMe = true; });
+ S.heroes = S.heroes.filter(p=>!p.dropMe);
+ want.forEach(([h, g], gidv)=>{ const k = petKind(g), P = PETS[k], at = S.heroes.indexOf(h);
+  S.heroes.splice(at+1, 0, {id:uid(), name:k, cls:'Pet', pk:k, gid:gidv, mid:h.id, lvl:P.L, max:P.life, life:P.life, auto:false, uses:[], eq:{main:'None', armor:'None', shield:false}, gear:[], tUsed:{}, traits:[], xsk:[], gold:0}); }); }
+/* a pet that died is gone for good when the party sets out again (its item leaves the master's pack too) */
+function petBury(){ const dead = S.heroes.filter(p=>isPet(p) && p.life<=0);
+ dead.forEach(p=>{ const m = byId(p.mid); if(m) m.gear = (m.gear||[]).filter(g=>g.id!==p.gid); });
+ S.heroes = S.heroes.filter(p=>!dead.includes(p)); return dead.map(p=>p.name); }
+function petStats(h){ const P = PETS[h.pk] || {a:0, d:0}, C = ctxNow() || {}, A = [], D = [], notes = [], m = byId(h.mid);
+ if(P.a) A.push([h.pk, P.a, false]); if(P.d) D.push([h.pk, P.d, false]);
+ notes.push(`${m ? who(m)+'’s ' : ''}${h.pk.toLowerCase()} (p.115). Animals can’t open or bash doors, use items or tile content, and never gain Madness. You choose whether it fights (a warhound always does).`);
+ if(PETNOTE[h.pk]) notes.push(PETNOTE[h.pk]);
+ if(C.dark){ A.push(['No light', -2, true]); D.push(['No light', -2, true]); }
+ if((h.gear||[]).length && !P.mount) notes.push('Only mounts can carry gear.');
+ if(condOf(h).stone) notes.push('Turned to stone: can’t act.');
+ const sum = arr => arr.reduce((x,[,v])=>x+v, 0);
+ return {atk:sum(A), def:sum(D), A, D, notes, ranged:false, fightA:A.some(x=>x[2]), fightD:D.some(x=>x[2])}; }
+const myPets = h => S.heroes.filter(p=>isPet(p) && p.mid===h.id && p.life>0);
+function petMasterNotes(h){ const out = []; myPets(h).forEach(p=>{
+ if(p.pk==='Warhound') out.push('Your warhound: each time you’re hit, roll d6; on 5–6 it takes the hit instead.');
+ if(p.pk==='Owl') out.push('Your owl can give you +1 to spellcasting instead of attacking.');
+ if(p.pk==='Peacock') out.push('Your peacock: +1 to wooing Saves.'); }); return out; }
+/* buying: one companion per hero plus one mount, and never above its master's level (p.115) */
+function petBuyBlock(h, nm){ const P = PETS[nm]; if(!P || !h) return ''; if(isRet(h)) return 'Only heroes keep animal companions.';
+ if(P.L > h.lvl) return `${nm}s are L${P.L}: an animal companion can’t be higher level than its master (${who(h)} is L${h.lvl}).`;
+ const have = (h.gear||[]).filter(g=>petKind(g)).map(petKind), mounts = have.filter(k=>PETS[k].mount).length, comps = have.length - mounts;
+ if(P.mount ? mounts>=1 : comps>=1) return `${who(h)} already has ${P.mount ? 'a mount' : 'an animal companion'} (one companion plus one mount per hero).`;
+ return ''; }
 const PCs = () => S.heroes.filter(h=>!isRet(h));
 const pcById = id => { const h = byId(id); return h && !isRet(h) ? h : null; };
 function fix(){
@@ -3617,6 +3660,7 @@ const isOn = (h, g) => { const sl = slotOf(g); return sl==='ring' ? true : sl ? 
 const carries = (h, name) => (h.gear||[]).some(x=>gbase(x)===name);
 
 function stats(h){
+ if(isPet(h)) return petStats(h);
  const L = h.lvl, eq = h.eq || eqFor(h.cls), w = WEAP[eq.main] || WEAP.None, ranged = w[1][0]==='r', twoH = w[1].length > 1, melee2 = w[1]==='m2';
  const C0 = ctxNow(), C = C0 || {}, tr = h.traits || [], A = [], D = [], notes = [];
  const a = (l,v,cx) => { if(v) A.push([l,v,!!cx]); }, d = (l,v,cx) => { if(v) D.push([l,v,!!cx]); };
@@ -3674,6 +3718,7 @@ function stats(h){
  if(tr.includes('Tight Guard')) notes.push('Tight Guard: +1 Defense vs the first attack on you each combat.');
  { const ci = carryInfo(h); if(ci.over.length){ d('Carrying too much', -1); notes.push(`Over the carrying limit: ${ci.over.join(', ')}. −1 Defense and to Climb, Jump and Swim Saves (p.99).`); } }
  gearWarn(h).forEach(x=>notes.push(x));
+ petMasterNotes(h).forEach(x=>notes.push(x));
  if(condOf(h).stone) notes.push('Turned to stone: can’t act.'); else if(condOf(h).para) notes.push('Paralyzed: can’t act.');
  extraMods(h, C, a, d, notes);
  const sum = arr => arr.reduce((x,[,v])=>x+v, 0);
@@ -3796,8 +3841,7 @@ const RTAB = {"d:Rats":[["1-3","Flee",""],["4-6","Fight",""]],"d:Vampire Bats":[
 const RCHOICE = {'Bribe':[['Bribe paid','We pay it'],['Bribe refused','We won’t or can’t pay']], 'Blood offering':[['Blood offering given','A hero gives blood (−2 Life)'],['Blood offering refused','We refuse']], 'Magic challenge':[['Magic challenge won','Our caster won the duel'],['Magic challenge lost or refused','Lost, or we refused']], 'Trial of champions':[['Trial won','Our champion won'],['Trial lost','Our champion lost']], 'Ignore or fight':[['Ignore','They ignore us'],['Fight','We inspected the pool: they fight']]};
 const rtabOf = g => g.tff ? [['always','Fight to the death','']] : g.mon ? (RTAB[(envNow()==='x'?'x':envNow())+':'+g.mon] || Object.entries(RTAB).find(([k])=>k.endsWith(':'+g.mon))?.[1] || null) : null;
 /* p.101: the party counts heroes, allies, hirelings and animal companions */
-const partySize = () => { const live = S.heroes.filter(x=>x.life>0), H = S.hire || {}, pets = live.reduce((a,h)=>a + (h.gear||[]).filter(g=>{ const it = ITEMS[g.base||g.n]; return it && it[5]==='Companion'; }).reduce((x,g)=>x+(g.q||1),0), 0);
- return live.length + pets; }; // retainers are in S.heroes
+const partySize = () => S.heroes.filter(x=>x.life>0).length; // retainers and pets are characters in S.heroes
 const reactKind = g => { const r = REACT[g.react]; if(!r) return ''; if(r[0]!=='auto') return r[0]; const foes = S.enc.g.filter(x=>x.hit<x.n && !x.fled).reduce((t,x)=>t + (isMajor(x)?1:x.n-x.hit), 0), pcs = partySize(); return foes < pcs ? 'none' : 'fight'; };
 const foesFirst = () => S.enc.g.some(g=>g.hit<g.n && !g.fled && (g.start==='surprise' || (g.start==='react' && reactKind(g)==='fight')));
 const startOpen = new Set();
@@ -4747,7 +4791,7 @@ function exploreClick(d){
  if('xrestgo' in d && t && t.rest){ return doRest(t); }
  if('xout' in d){ bodiesOut(); if(!S.p.boss && !X.confirmOut){ X.confirmOut = true; } X.done = true; X.back = undefined; delete X.setOut; if(!X.madHealed && (S.p.majWon||0)>0){ X.madHealed = true; S.heroes.forEach(h=>{ if((h.mad||0)>0) h.mad--; }); } return S.p.boss ? 'Out alive: adventure complete!' : 'Left the dungeon'; }
  if('xundone' in d){ X.done = false; return null; }
- if('xnext' in d){ twAdvEnd(); bodiesOut(); S.heroes.forEach(x=>{ x.life = x.max; x.uses.forEach(refillU); (x.slots||[]).forEach(s=>s.used=false); x.tUsed = {}; x.drank = false; x.band = false; x.out = false; x.rl = 0; });
+ if('xnext' in d){ twAdvEnd(); bodiesOut(); petBury(); S.heroes.forEach(x=>{ x.life = x.max; x.uses.forEach(refillU); (x.slots||[]).forEach(s=>s.used=false); x.tUsed = {}; x.drank = false; x.band = false; x.out = false; x.rl = 0; });
    S.p = {major:0, minor:0, verm:0, clues:S.p.clues, rest:false, boss:false, light:S.p.light, xp:S.p.xp, lastLev:'', fall:S.heroes.filter(fallen).map(h=>h.id)}; S.enc = {g:[]}; S.ex = {tiles:[], cur:-1}; S.loot = null; return 'New adventure: everyone healed and refreshed, map cleared'; }
  if(d.xenvset){ K.setEnv(d.xenvset); return `Adventure starts in: ${ENVL[d.xenvset]}`; }
  if(d.xenvgo){ K.setEnv(d.xenvgo); return d.xenvgo==='a' ? 'Down the stairs: now in the Abyss (start a new map sheet)' : `Through the passage: now in the ${ENVL[d.xenvgo]}`; }
@@ -5358,7 +5402,7 @@ let bookKey = '';
 function bookFor(){ const want = K.view()==='play' && (sub==='explore' || (sub==='fight' && !PH()));
  const key = want ? 'setup' : 'free'; if(key!==bookKey){ bookKey = key; if(K.bookForce) K.bookForce(want); } }
 function render(){
- retSync(); S.heroes.forEach(syncUses);
+ retSync(); petSync(); S.heroes.forEach(syncUses);
  if(LOOTMQ_().matches && !$('app').classList.contains('battle')) battleMode(true);
  if(sub!=='heroes' && sub!=='tally') playSub = sub; { const st = $('subtabs'), pt = $('ptitle'), top = sub==='heroes' || sub==='tally'; if(st) st.hidden = top; if(pt){ pt.hidden = !top; pt.textContent = sub==='tally' ? 'Tallies' : 'Party'; } }
  document.querySelectorAll('#subtabs .sub').forEach(b=>b.setAttribute('aria-pressed', b.dataset.sub===sub));
@@ -5707,7 +5751,7 @@ function rolls9(h, L, T, roll, save, eq){ const half = Math.floor(L/2), out = {t
  return out; }
 
 { const o = CLS.Other; delete CLS.Other; CLS.Other = o; }
-function gearWarn(h){ if(isRet(h)) return retWarn(h); const A = ALLOW[h.cls]; if(!A) return []; const eq = h.eq || eqFor(h.cls), out = [], p = CP[h.cls];
+function gearWarn(h){ if(isPet(h)) return []; if(isRet(h)) return retWarn(h); const A = ALLOW[h.cls]; if(!A) return []; const eq = h.eq || eqFor(h.cls), out = [], p = CP[h.cls];
  const at = eq.armor;
  if(at && at!=='None' && !A.a.includes(at)) out.push(`${h.cls}s may not wear ${at.toLowerCase()} (p.${p}).`);
  if(eq.shield && !A.s) out.push(`${h.cls}s may not use a shield (p.${p}).`);
@@ -6209,6 +6253,7 @@ function xpCard(h, i){ const id = h.id, s = stats(h), c = condOf(h), G = h.gear|
   <div class="xpbar">${life}</div>
   ${flags.length ? `<div class="xpflags">${flags.map(f=>`<i>${esc(f)}</i>`).join('')}</div>` : ''}
   <div class="xpstats"><span><small>Attack</small><b>${tierDie(h)} ${sgn(s.atk)}</b></span><span><small>Defense</small><b>${tierDie(h)} ${sgn(s.def)}</b></span><span><small>Gold</small><b class="gold">${goldOf(h)}</b></span></div>
+  ${S.heroes.filter(p=>isPet(p) && p.mid===h.id).map(p=>{ const ps = stats(p); return `<div class="xppet${p.life<=0?' dead':''}"><span class="xpk">${esc(p.pk)}</span><span class="xpps">L${p.lvl} · Atk ${sgn(ps.atk)} · Def ${sgn(ps.def)}${p.life<=0?' · down':''}</span><span class="xplife"><button data-hid="${p.id}" data-ld="-1" aria-label="${esc(p.pk)} loses 1 Life">−</button><b>${p.life}<small>/${p.max}</small></b><button data-hid="${p.id}" data-ld="1" aria-label="${esc(p.pk)} heals 1 Life">+</button></span></div>`; }).join('')}
   <div class="xpheld">${esc(eq.main==='None'?'Bare hands':eq.main)}${eq.armor!=='None'?' · '+esc(eq.armor):''}${eq.shield && (WEAP[eq.main]||WEAP.None)[1].length<2?' · Shield':''}</div>
   ${spells}${uses||charged ? `<div class="xpr"><span class="xpchips">${uses}${charged}</span></div>` : ''}
   ${consum ? `<div class="xpr"><span class="xpchips">${consum}</span></div>` : ''}
@@ -6497,7 +6542,7 @@ function lbTick(){ const bd = document.querySelector('.lboard'), tr = bd && bd.q
  const over = tr.scrollWidth - bd.clientWidth + 28; bd.classList.toggle('tick', over > 0 && !still()); tr.style.setProperty('--lbx', Math.max(0,over)+'px'); tr.style.setProperty('--lbt', Math.max(6, over/30)+'s'); }
 function lootRoster(wide){ const L = loot(), any = L && L.toks.length;
  const bits = lastWin ? String(lastWin.label||'').replace(/^Won · /,'').split(' · ').filter(Boolean) : [];
- const cards = S.heroes.map((h,i)=>rosterCard(h,i).replace(/^<button class="rc /,`<div class="rc lrc${any?' droppable':''} `).replace(' on"','"').replace(/ data-hgo="[^"]*"/,` data-droph="${h.id}"`).replace(/ aria-pressed="[^"]*"/,'').replace(/ aria-label="[^"]*: open full sheet"/,'').replace(/<\/button>$/,'</div>')).join('');
+ const cards = S.heroes.map((h,i)=>isPet(h) ? '' : rosterCard(h,i).replace(/^<button class="rc /,`<div class="rc lrc${any?' droppable':''} `).replace(' on"','"').replace(/ data-hgo="[^"]*"/,` data-droph="${h.id}"`).replace(/ aria-pressed="[^"]*"/,'').replace(/ aria-label="[^"]*: open full sheet"/,'').replace(/<\/button>$/,'</div>')).join('');
  if(wide) return `${xpGive()}<div class="lbl lrh">${any?'Drop finds on a hero':'The party'}</div><div class="roster lroster">${cards}</div>`;
  return `<div class="lwin"><h3>${esc((loot()&&loot().title)||'Fight won')}</h3>${lastWin && !(loot()&&loot().title)?`<div class="say">${esc(lastWin.names)} defeated.</div>`:''}${bits.length?`<div class="wbits">${bits.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}</div>
   ${xpGive()}
@@ -7858,9 +7903,9 @@ function mkRet(k, life){ const x = RET.find(q=>q[0]===k); return {id:uid(), name
 /* keep S.hire.ret and the retainer characters in step (older saves kept retainers only as Life chips) */
 function retSync(){ const H = hire();
  H.ret.forEach(r=>{ if(!r.hid || !byId(r.hid)){ const h = mkRet(r.k, r.life); S.heroes.push(h); r.hid = h.id; } delete r.life; });
- const ids = new Set(H.ret.map(r=>r.hid)); S.heroes = S.heroes.filter(h=>!isRet(h) || ids.has(h.id)); }
+ const ids = new Set(H.ret.map(r=>r.hid)); S.heroes = S.heroes.filter(h=>h.cls!=='Retainer' || ids.has(h.id)); }
 const fallen = h => h.life<=0 || !!condOf(h).stone || (!isRet(h) && (h.mad||0) > madCap(h));
-function moraleHTML(){ const H = hire(); if(!H.ret.length) return ''; const seen = S.p.fall || [], nw = S.heroes.filter(h=>fallen(h) && !seen.includes(h.id)); if(!nw.length) return '';
+function moraleHTML(){ const H = hire(); if(!H.ret.length) return ''; const seen = S.p.fall || [], nw = S.heroes.filter(h=>!isPet(h) && fallen(h) && !seen.includes(h.id)); if(!nw.length) return '';
  const rs = H.ret.filter(r=>{ const h = byId(r.hid); return h && !fallen(h); }); if(!rs.length) return '';
  const ans = S.p.fallAns || {};
  return `<div class="xcard morale"><h3>Retainers’ Morale ${ref(1028,'p.1028')}</h3><div class="say">${esc(nw.map(who).join(', '))} ${nw.length>1?'are':'is'} down (dead, turned to stone or mad). Each retainer rolls a d6 now; those who fail flee and are never seen again.</div>
@@ -7961,7 +8006,7 @@ function shopPackHTML(h){ const G = h.gear||[], eq = h.eq || eqFor(h.cls);
  const tiles = pack.map(([g,k])=>loTile(h,g,k).replace('data-iopen=','data-ssel=').replace('class="lot ', `class="lot${k===shopSel?' sel':''} `)).join('');
  openItem = sv;
  const n = pack.reduce((t,[g])=>t+(g.q||1),0), sg = shopSel>=0 ? G[shopSel] : null, it = sg && itemInfo(sg), sp = sg ? sellOf(h,sg) : 0;
- const others = S.heroes.filter(x=>x.id!==h.id);
+ const others = S.heroes.filter(x=>x.id!==h.id && !isPet(x));
  const panel = sg ? `<div class="spanel"><b>${esc(sg.n)}${sg.q>1?` ×${sg.q}`:''}</b>${it && it[0] ? `<div class="say">${esc(it[0])}</div>` : ''}
    <div class="row"><button class="btn sm" data-ssell="${shopSel}">${sp?`Sell ${sp}gp`:'Drop'}</button>${others.map(x=>`<button class="btn sm hcx" data-sgive="${shopSel}" data-to="${x.id}"${hc(x)}${x.life<=0?' disabled':''}>Give to ${esc(who(x))}</button>`).join('')}</div></div>` : '';
  return `<div class="shave shpack hcx"${hc(h)}><h3>${esc(who(h))}</h3>
@@ -7974,9 +8019,9 @@ function shopStep(el){
  let h = byId(shopFor) || S.heroes[0]; shopFor = h ? h.id : '';
  if(!h){ el.innerHTML = '<p class="hint" style="padding:14px">Add a hero on the Party tab first.</p>'; return; }
  const g = goldOf(h), pgold = partyGold();
- const buyers = S.heroes.map(x=>`<button class="buyer hcx" data-buyer="${x.id}" data-gdrop="${x.id}" aria-pressed="${x.id===h.id}"${hc(x)}><b>${esc(who(x))}</b><span>L${x.lvl} ${esc(x.cls)}</span></button>`).join('');
+ const buyers = S.heroes.filter(x=>!isPet(x)).map(x=>`<button class="buyer hcx" data-buyer="${x.id}" data-gdrop="${x.id}" aria-pressed="${x.id===h.id}"${hc(x)}><b>${esc(who(x))}</b><span>L${x.lvl} ${esc(x.cls)}</span></button>`).join('');
  const list = SHOP.map(([cat,items],ci)=>`<h3 class="shcath" id="shcat${ci}" style="--cc:${catCol(cat,ci)}">${cat}</h3>${items.map(([nm,pr,pg,dd])=>`<div class="srow2${pr>pgold?' cant':''}"><div class="sname"><b>${nm}</b><span>${dd}</span></div>${ref(pg, `p.${pg}`)}<button class="btn sm buy" data-buy="${esc(nm)}" ${pr>pgold?'disabled':''} aria-label="Buy ${esc(nm)} for ${pr}gp">${pr}gp</button></div>`).join('')}`).join('');
- const carry = S.heroes.map(x=>`<div class="carry"><div class="carryh"><b>${esc(who(x))}</b></div><div class="gear">${(x.gear||[]).length ? x.gear.map((it,q)=>`<span class="gchip">${esc(it.n)}${it.q>1?` ×${it.q}`:''}<select data-mv="${x.id}:${q}" aria-label="Give ${esc(it.n)} to"><option value="">give…</option>${S.heroes.map(y=>y.id===x.id?'':`<option value="${y.id}">to ${esc(who(y))}</option>`).join('')}<option value="sell">sell${sellOf(x,it)?` (+${sellOf(x,it)}gp)`:''}</option></select></span>`).join('') : '<span class="lbl">Nothing yet</span>'}</div></div>`).join('');
+ const carry = S.heroes.filter(x=>!isPet(x)).map(x=>`<div class="carry"><div class="carryh"><b>${esc(who(x))}</b></div><div class="gear">${(x.gear||[]).length ? x.gear.map((it,q)=>`<span class="gchip">${esc(it.n)}${it.q>1?` ×${it.q}`:''}<select data-mv="${x.id}:${q}" aria-label="Give ${esc(it.n)} to"><option value="">give…</option>${S.heroes.map(y=>y.id===x.id?'':`<option value="${y.id}">to ${esc(who(y))}</option>`).join('')}<option value="sell">sell${sellOf(x,it)?` (+${sellOf(x,it)}gp)`:''}</option></select></span>`).join('') : '<span class="lbl">Nothing yet</span>'}</div></div>`).join('');
  el.innerHTML = `<section class="shopsec">
   <div class="shopcols"><div class="scol">
   <h2>Buying for</h2><div class="buyers">${buyers}</div>
@@ -7997,7 +8042,7 @@ $('shopPane').addEventListener('click', e=>{ const b = e.target.closest('button'
  if(b.dataset.sgive!==undefined){ const h = byId(shopFor), msg = h && giveItem(h, +b.dataset.sgive, b.dataset.to); if(msg){ shopSel = -1; vib(); render(); commit(msg); } return; }
  if(b.dataset.ssell!==undefined){ const h = byId(shopFor), k = +b.dataset.ssell, gg = h && h.gear[k]; if(!gg) return; const pr = sellOf(h, gg), was = isOn(h, gg);
    if(pr) h.gold = goldOf(h) + pr; if(--gg.q<=0){ h.gear.splice(k,1); afterRemove(h, gg, was); shopSel = -1; } render(); commit(pr ? `${who(h)} sold ${gg.n} for ${pr}gp` : `${who(h)} dropped ${gg.n}`); return; }
- if(b.dataset.buy){ const h = byId(shopFor), nm = b.dataset.buy, pr = PRICE[nm]; if(!h || partyGold() < pr) return; const before = S.heroes.map(x=>goldOf(x)); payParty(pr, h); const help = S.heroes.map((x,i)=>[x, before[i]-goldOf(x)]).filter(([x,v])=>x!==h && v>0).map(([x,v])=>`${who(x)} ${v}gp`); const ng = addGear(h, nm), em = autoEquip(h, ng); vib(); render(); commit(`${who(h)} bought ${nm}${em}${help.length?` (chipped in: ${help.join(', ')})`:''}`); }
+ if(b.dataset.buy){ const h = byId(shopFor), nm = b.dataset.buy, pr = PRICE[nm]; if(!h || partyGold() < pr) return; { const why = petBuyBlock(h, nm); if(why){ note(why); return; } } const before = S.heroes.map(x=>goldOf(x)); payParty(pr, h); const help = S.heroes.map((x,i)=>[x, before[i]-goldOf(x)]).filter(([x,v])=>x!==h && v>0).map(([x,v])=>`${who(x)} ${v}gp`); const ng = addGear(h, nm), em = autoEquip(h, ng); vib(); render(); commit(`${who(h)} bought ${nm}${em}${help.length?` (chipped in: ${help.join(', ')})`:''}`); }
 });
 $('shopPane').addEventListener('change', e=>{ const t = e.target; if(ataChange(t, t.dataset, byId(t.dataset.hid))) return; if(townChange(t, t.dataset, byId(t.dataset.hid))) return; if(!t.dataset.mv || !t.value) return;
  const [fid,q] = t.dataset.mv.split(':'), from = byId(fid), it = from.gear[+q]; let msg;
