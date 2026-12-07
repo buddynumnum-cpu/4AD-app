@@ -2073,6 +2073,8 @@ html.no-abyss a[href="#abyss"],html.no-abyss section#abyss{display:none}
 .xlkg .btn{min-height:52px;justify-content:center;text-align:center}.xlkg .btn b{font:800 18px var(--f-num);margin-right:4px;white-space:nowrap}
 .xlkg .btn small,.xlk .row .btn small{display:block;font-size:12px;opacity:.8;text-transform:none;letter-spacing:0}
 .xlkg.six .btn{flex-direction:column}.xtplus{border-left:4px solid #F4C430;padding-left:10px}
+.xdsel{position:relative;cursor:pointer}.xdsel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:18px}
+.xdsel .xda{font-size:20px;color:var(--ink2)}.xdsel:active{background:var(--press)}
 .xdrow3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.xdlink{min-height:58px;width:100%}
 .xdadd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}.xdadd .lbl{margin:0 4px 0 0}
 .xdoor.xd3{grid-template-columns:40px minmax(0,1fr) auto}
@@ -4864,7 +4866,7 @@ function doorEditHTML(t, i){ const X = xs(), D = t.doors||[];
   const why = linked || ent ? (ent ? 'The way you came in' : d.man ? '' : 'Linked to another tile') : D.length<2 ? 'Last door' : '';
   const act = linked && d.man && !ent ? `<button class="btn sm" data-xdun="${k}">Unlink</button>` : why ? `<span class="xdwhy">${esc(why)}</span>` : `<button class="btn sm" data-xdrm="${k}">Remove</button>`;
   const sel = linked ? '' : xdLinkSel(t, k);
-  return `<div class="xdrow${sel?' xdrow3':''}"><div class="xdoor blk xded xd3"><b class="xds">${esc(d.s||'?')}</b><span class="xdt"><b>${esc(doorName(t,k))}</b><small>${esc(what)}</small></span></div>${sel}${act}</div>`; }).join('');
+  return `<div class="xdrow${sel?' xdrow3':''}"><label class="xdoor blk xded xd3 xdsel"><b class="xds">${esc(d.s||'?')}</b><span class="xdt"><b>${esc(doorName(t,k))}</b><small>${esc(what)}</small></span><span class="xda" aria-hidden="true">▾</span><select data-xdside="${k}" aria-label="Change which side this door is on">${['N','E','S','W'].map(x=>`<option value="${x}"${x===d.s?' selected':''}>${SIDEN[x]}</option>`).join('')}</select></label>${sel}${act}</div>`; }).join('');
  return `<div class="xdoors"><div class="lolbl">Edit doors · add, remove or link ways out of this ${t.start?'tile':t.kind==='corr'?'corridor':'room'}</div>${rows}
   <div class="xdadd"><span class="lbl">Add a door on the</span>${['N','E','S','W'].map(s=>`<button class="btn" data-xdadd="${s}">+ ${SIDEN[s]}</button>`).join('')}</div>
   <button class="btn solid" data-xded>Done editing doors</button></div>`; }
@@ -7691,6 +7693,9 @@ party.addEventListener('change', e=>{ { const t0 = e.target; if(modChange(t0, t0
    if(val && !TILEDB[+val]){ shapeBad = {t: xs().cur, v: val}; render(); return; } shapeBad = null;
    if(val) tt.r.d66 = val; else delete tt.r.d66; const db = TILEDB[+val];
    if(db){ tt.kind = db[0]==='c' ? 'corr' : 'room'; setDoors(tt, db[1]); } render(); commit(`Tile ${xs().cur}: shape ${val||'cleared'}${db?` · ${db[0]==='c'?'corridor':'room'}, ${db[1].length} way${db[1].length>1?'s':''} out`:''}`); } return; }
+ if('xdside' in d){ const X = xs(), tt = xtile(), k = +d.xdside, dd = tt && tt.doors && tt.doors[k], v = String(t.value);
+  if(!dd || !SIDEN[v] || dd.s===v) return true; const was = dd.s; dd.s = v; tt.cdoors = true;
+  render(); commit(`${tt.start?'Start':`Tile ${X.cur}`}: ${SIDEN[was].toLowerCase()} door moved to the ${SIDEN[v].toLowerCase()}`); return; }
  if('xdlink' in d){ const X = xs(), tt = xtile(), k = +d.xdlink, dd = tt && tt.doors && tt.doors[k], [js, dks] = String(t.value).split(':'), j = +js, to = X.tiles[j];
   if(!t.value || !dd || !to || j===X.cur || (dd.to!==null && dd.to!==undefined)) return true; const me = X.cur;
   dd.to = j; dd.man = true; delete dd.blk; let back = '';
