@@ -2066,8 +2066,19 @@ html.no-abyss a[href="#abyss"],html.no-abyss section#abyss{display:none}
 .xdrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}.xdrow .xblk{min-height:58px;padding:0 16px}
 .xdoor.blk{border-style:dashed;border-color:var(--rule);cursor:default;opacity:.75}.xdoor.blk b{color:var(--ink2)}
 .xdedb{align-self:flex-start;margin-top:2px}.xdwhy{align-self:center;font-size:14px;color:var(--ink2);padding:0 6px}.xdoor.xded{cursor:default;opacity:1}
+.xlk{display:flex;flex-direction:column;gap:8px;padding:8px;border:2px dashed #F4C430}.xlk.shut{border-color:var(--rule)}
+.xlk .xdoor.lkd{border:0;padding:0 6px;min-height:48px;cursor:default}.xlk .xdoor.lkd b,.xlk .xdoor.lkd .xds,.xlk .xdoor.lkd .xda{color:#F4C430}
+.xlk .xdoor.lkd.blk b,.xlk .xdoor.lkd.blk .xds,.xlk .xdoor.lkd.blk .xda{color:var(--ink2)}
+.xlkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.xlkg.six{grid-template-columns:repeat(6,1fr)}
+.xlkg .btn{min-height:52px;justify-content:center;text-align:center}.xlkg .btn b{font:800 18px var(--f-num);margin-right:4px;white-space:nowrap}
+.xlkg .btn small,.xlk .row .btn small{display:block;font-size:12px;opacity:.8;text-transform:none;letter-spacing:0}
+.xlkg.six .btn{flex-direction:column}.xtplus{border-left:4px solid #F4C430;padding-left:10px}
 .xdrow3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.xdlink{min-height:58px;width:100%}
 .xdadd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}.xdadd .lbl{margin:0 4px 0 0}
+.xdoor.xd3{grid-template-columns:40px minmax(0,1fr) auto}
+.xdoor > .xds{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;text-align:center}
+.xdoor > .xds i{font:600 10px var(--f-ui);font-style:normal;text-transform:uppercase;letter-spacing:.03em;margin-top:2px}
+.xdoor.blk > .xds{color:var(--ink2)}
 .xdoor.out{border-color:var(--ink)} .xdoor.out .xds{display:none}
 .xent{margin-top:12px}
 .xentb{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
@@ -4853,18 +4864,55 @@ function doorEditHTML(t, i){ const X = xs(), D = t.doors||[];
   const why = linked || ent ? (ent ? 'The way you came in' : d.man ? '' : 'Linked to another tile') : D.length<2 ? 'Last door' : '';
   const act = linked && d.man && !ent ? `<button class="btn sm" data-xdun="${k}">Unlink</button>` : why ? `<span class="xdwhy">${esc(why)}</span>` : `<button class="btn sm" data-xdrm="${k}">Remove</button>`;
   const sel = linked ? '' : xdLinkSel(t, k);
-  return `<div class="xdrow${sel?' xdrow3':''}"><div class="xdoor blk xded"><span class="xdt"><b>${esc(doorName(t,k))}</b><small>${esc(what)}</small></span></div>${sel}${act}</div>`; }).join('');
+  return `<div class="xdrow${sel?' xdrow3':''}"><div class="xdoor blk xded xd3"><b class="xds">${esc(d.s||'?')}</b><span class="xdt"><b>${esc(doorName(t,k))}</b><small>${esc(what)}</small></span></div>${sel}${act}</div>`; }).join('');
  return `<div class="xdoors"><div class="lolbl">Edit doors · add, remove or link ways out of this ${t.start?'tile':t.kind==='corr'?'corridor':'room'}</div>${rows}
   <div class="xdadd"><span class="lbl">Add a door on the</span>${['N','E','S','W'].map(s=>`<button class="btn" data-xdadd="${s}">+ ${SIDEN[s]}</button>`).join('')}</div>
   <button class="btn solid" data-xded>Done editing doors</button></div>`; }
+/* v11.9: optional Door Table (2d6, p.109–110) */
+function xGoThrough(X, t, k, msg){ const dd = t.doors[k], from = X.cur, L = dd.lk;
+ X.tiles.push({kind:'room', r:{}, fought:{}, at:Date.now(), from:{t:from, d:k}}); X.cur = X.tiles.length-1; dd.to = X.cur; X.walk = false; X.back = undefined;
+ if(L && (L.k==='seal' || L.k==='iron')) X.tiles[X.cur].tplus = 1;
+ xtop(); return `${msg} · Tile ${X.cur}`; }
+const doorsOn = () => !!OPT().doors && XENV()!=='a';
+const LKN = {seal:['Magically sealed','2'], iron:['Iron door','3'], ill:['Illusionary door','4'], lock:['Locked door','5–6'], none:['Unlocked','7–10'], trap:['Trapped door','11'], lever:['Lever door','12']};
+const LKL = {seal:1, iron:1, lock:1, trap:1};
+function xlkHTML(t, k, d, badge){ const X = xs(), L = d.lk, me = X.tiles.indexOf(t), H = hclNow(), b = (act, lab, sub, cls='', dis=false) => `<button class="btn${cls}" data-xlk="${act}" data-k="${k}"${dis?' disabled':''}>${lab}${sub?` <small>${sub}</small>`:''}</button>`;
+ const head = (title, sub, ic='+') => `<div class="xdoor lkd xd3${L.st==='stuck'?' blk':''}">${badge}<span class="xdt"><b>${title}</b><small>${sub}</small></span><span class="xda" aria-hidden="true">${ic}</span></div>`;
+ if(!L.k){ const hf = S.heroes.some(h=>h.life>0 && h.cls==='Halfling');
+  return `<div class="xlk">${head('Door Table', 'Roll 2d6 for this door')}<div class="lolbl">What did the 2d6 roll give? ${ref(109,'p.109')}</div>
+   <div class="xlkg">${Object.entries(LKN).map(([key,[n,r]])=>`<button class="btn${key==='none'?' solid':''}" data-xlk="t:${key}" data-k="${k}"><b>${r}</b> ${n}</button>`).join('')}</div>
+   ${hf?'<div class="say">A halfling may spend 1 Luck to reroll on this table.</div>':''}<div class="row">${b('cancel','Not now')}</div></div>`; }
+ const [nm] = LKN[L.k];
+ if(LKL[L.k] && !L.L) return `<div class="xlk">${head(nm, `Its level is HCL (${H}) + d6`)}<div class="lolbl">Roll d6 for its level</div><div class="xlkg six">${[1,2,3,4,5,6].map(v=>`<button class="btn" data-xlk="L:${v}" data-k="${k}">${v} <small>L${H+v}</small></button>`).join('')}</div><div class="row">${b('reroll','Change the 2d6 result')}</div></div>`;
+ const Ls = L.L ? ` · L${L.L}` : '', gn = S.heroes.find(h=>h.life>0 && (h.uses||[]).some(u=>u.name==='Gadget points' && u.left>0));
+ const pickers = S.heroes.some(h=>h.life>0 && ['Rogue','Assassin','Kukla','Gnome'].includes(h.cls));
+ const illu = S.heroes.some(h=>h.life>0 && h.cls==='Illusionist');
+ if(L.st==='stuck') return `<div class="xlk shut">${head(`${nm}${Ls} · shut`, 'You couldn’t open it. Try another way.', '✕')}<div class="row">${b('retry','Try again')}${b('reroll','Change the 2d6 result')}</div></div>`;
+ let say = '', acts = '';
+ if(L.k==='lock'){ say = `Bash it: any hero Saves vs L${L.L} (barbarians and warriors +L). Retry as often as you like, but a 1 on any try brings Wandering Monsters. Or pick it${pickers?'':' (no rogue, assassin, kukla or gnome here)'}: Save vs L${L.L}, and if that fails it must be bashed. A wizard’s Lightning or Fireball destroys it.`;
+  acts = b('open:bash','Bashed it open',null,' solid') + (L.pick ? '' : b('open:pick','Picked the lock') + b('pickfail','Pick failed')) + b('open:spell','Spell destroyed it') + b('wand','Rolled a 1','Wandering Monsters', ' bkw'); }
+ else if(L.k==='iron'){ say = `It can’t be bashed. Pick the lock (Save vs L${L.L}) or destroy it with Lightning or Fireball. +1 to Treasure rolls in the tile behind it.`;
+  acts = (L.pick ? '' : b('open:pick','Picked the lock')) + b('open:spell','Spell destroyed it') + b('stuck', L.pick?'Can’t open it':'Can’t open it', L.pick?'the pick failed':''); }
+ else if(L.k==='seal'){ say = `It can’t be bashed. One spellcaster gets one spellcasting roll vs L${L.L}. On a 1, choose: the caster takes 2 damage, or Wandering Monsters arrive. +1 to Treasure rolls in the tile behind it.`;
+  acts = b('open:cast','Spell opened it',null,' solid') + b('stuck','Spell failed') + b('wand','Rolled a 1','Wandering Monsters',' bkw') + b('stuck','No caster','leave it shut'); }
+ else if(L.k==='ill'){ say = `It’s invisible behind an illusion. Spend 3 Clues (you have ${S.p.clues||0}), or an illusionist casts vs HCL (L${H}), one try per illusionist.`;
+  acts = b('open:clue3','Spend 3 Clues',null,' solid',(S.p.clues||0)<3) + (illu ? b('open:illu','Illusionist opened it') : '') + b('stuck','Can’t open it'); }
+ else if(L.k==='trap'){ say = `It’s unlocked, but opening it sets off an L${L.L} trap: roll on the Traps table ${ref(164,'p.164')}. A rogue may try to disarm it first; if that fails, the rogue Saves vs L${L.L} or takes 1 damage.`;
+  acts = b('open:trap','Dealt with it: go through',null,' solid'); }
+ else if(L.k==='lever'){ say = `It can’t be bashed or picked. Spend 1 Clue (you have ${S.p.clues||0}) or 1 Gadget point from a gnome. If you run away through this door, foes can’t strike as you flee.`;
+  acts = b('open:clue1','Spend 1 Clue',null,' solid',(S.p.clues||0)<1) + (gn ? b('open:gadget',`${esc(who(gn))}: 1 Gadget point`) : '') + b('stuck','Can’t open it'); }
+ const wnd = L.w ? xwander(t, 'dw'+k+'_'+L.w) : '';
+ return `<div class="xlk">${head(`${nm}${Ls}`, LKN[L.k][1]+' on the Door Table')}<div class="say">${say} ${ref(L.k==='lock'||L.k==='iron'?110:109, L.k==='lock'||L.k==='iron'?'p.109–110':'p.109')}</div><div class="xlkg acts">${acts}</div>${wnd}<div class="row">${b('reroll','Change the 2d6 result')}</div></div>`; }
 function doorsHTML(t, i, lead){ const X = xs(), D = t.doors||[];
  if(!D.length) return '';
  if(xdEdit===X.tiles.indexOf(t)) return doorEditHTML(t, i);
+ const xds = k => { const d = D[k], same = D.filter(x=>x.s===d.s).length, nm = String(doorName(t,k)), pos = same>1 ? (nm.match(/\((\w+)\)/)||[])[1] : ''; return `<b class="xds" title="${esc(nm)}">${esc(d.s||'?')}${pos?`<i>${esc(pos)}</i>`:''}</b>`; };
  const rows = D.map((d,k)=>{ if(d.to!==null && d.to!==undefined && X.tiles[d.to]){ const tt = X.tiles[d.to], tags = tlTags(tt).filter(([c])=>c!=='grey').map(([,l])=>l);
    const sub = d.to===(t.from && t.from.t) && k===t.ent ? 'The way you came in' : (tags[0] || (tt.start ? 'The way out of the dungeon' : (tt.r && tt.r.c ? (CLAB[tt.r.c]||tt.r.c) : '')));
-   return `<button class="xdoor" data-xdoor="${k}"><span class="xdt"><b>${tt.start?'Start':`Tile ${d.to}`} · ${tt.start?'Entrance':tt.kind==='corr'?'Corridor':'Room'}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><span class="xda" aria-hidden="true">→</span></button>`; }
-  if(d.blk) return `<div class="xdrow"><div class="xdoor blk"><span class="xdt"><b>Blocked</b><small>Runs off the edge of your map</small></span><span class="xda" aria-hidden="true">✕</span></div><button class="btn sm xblk" data-xblk="${k}" aria-pressed="true">Unblock</button></div>`;
-  return `<div class="xdrow"><button class="xdoor new" data-xdoor="${k}"><span class="xdt"><b>Unexplored</b><small>Place a new tile here</small></span><span class="xda" aria-hidden="true">+</span></button><button class="btn sm xblk" data-xblk="${k}" aria-pressed="false">Blocked</button></div>`; }).join('');
+   return `<button class="xdoor xd3" data-xdoor="${k}">${xds(k)}<span class="xdt"><b>${tt.start?'Start':`Tile ${d.to}`} · ${tt.start?'Entrance':tt.kind==='corr'?'Corridor':'Room'}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><span class="xda" aria-hidden="true">→</span></button>`; }
+  if(d.blk) return `<div class="xdrow"><div class="xdoor blk xd3">${xds(k)}<span class="xdt"><b>Blocked</b><small>Runs off the edge of your map</small></span><span class="xda" aria-hidden="true">✕</span></div><button class="btn sm xblk" data-xblk="${k}" aria-pressed="true">Unblock</button></div>`;
+  if(d.lk && d.lk.st!=='open') return xlkHTML(t, k, d, xds(k));
+  return `<div class="xdrow"><button class="xdoor new xd3" data-xdoor="${k}">${xds(k)}<span class="xdt"><b>Unexplored</b><small>${doorsOn() && !d.lk ? 'Roll on the Door Table first' : 'Place a new tile here'}</small></span><span class="xda" aria-hidden="true">+</span></button><button class="btn sm xblk" data-xblk="${k}" aria-pressed="false">Blocked</button></div>`; }).join('');
  const open = D.filter(d=>(d.to===null || d.to===undefined) && !d.blk).length, blk = D.filter(d=>(d.to===null || d.to===undefined) && d.blk).length;
  return `<div class="xdoors"><div class="lolbl">${lead || 'Where next?'} This ${t.start?'tile':t.kind==='corr'?'corridor':'room'} has ${D.length} way${D.length>1?'s':''} out${open?` · ${open} unexplored`:''}${blk?` · ${blk} blocked`:''}</div>${rows}<button class="btn sm xdedb" data-xded>Edit doors</button>${t.start ? `<button class="xdoor out" data-xout><b class="xds">⇱</b><span class="xdt"><b>Leave the dungeon</b><small>Back to town</small></span><span class="xda" aria-hidden="true">→</span></button>` : ''}</div>`; }
 function entryHTML(t){ if(!t.from || !(t.doors||[]).length) return '';
@@ -4892,6 +4940,7 @@ function exploreHTML(){
    if(!db || kindOpen===X.cur) return sel;
    const auto = (db[0]==='c'?'corr':'room')===t.kind;
    return `<span class="kindtag k-${t.kind}">${t.kind==='corr'?'Corridor':'Room'}</span><span class="lbl">${auto?`from shape ${esc(t.r.d66)}`:'changed by hand'}</span><button class="btn sm" data-xkindopen>Change</button>`; })()}<button class="btn sm xdel" data-xdel>Remove tile</button></div>${xdelAsk===X.cur ? `<div class="alert xdelask"><b>Remove tile ${X.cur}?</b> Everything rolled on it goes${X.cur<X.tiles.length-1?`, and the tiles after it move down one number (tile ${X.cur+1} becomes tile ${X.cur})`:''}. Undo can bring it back.<div class="row"><button class="btn solid sm redp" data-xdelok>Remove it</button><button class="btn sm" data-xdelno>Keep it</button></div></div>` : ''}
+  ${t.tplus ? `<div class="say xtplus">Behind ${(()=>{ const ft = X.tiles[t.from && t.from.t], fd = ft && ft.doors && ft.doors[t.from.d]; return fd && fd.lk && fd.lk.k==='iron' ? 'an iron' : 'a magically sealed'; })()} door: <b>+1 to any Treasure roll</b> in this tile ${ref(109,'p.109')}.</div>` : ''}
   <div class="xroll xshape"><span class="lbl">Roll d66 for its shape and draw it ${ref(149,'p.149–151')}. Tiles marked C are corridors.</span><input class="xd66" data-xshape inputmode="numeric" pattern="[0-9]*" maxlength="2" value="${esc(t.r.d66||'')}" placeholder="d66" enterkeyhint="done" aria-label="Shape roll (d66)"></div>
   ${shapeBad && shapeBad.t===X.cur ? `<div class="alert"><b>${esc(shapeBad.v)}</b> isn’t a d66 roll: each die only goes 1–6, so tiles run 11–16, 21–26 … 61–66. Roll it again.</div>` : t.r.d66 && !TILEDB[+t.r.d66] ? '<div class="alert">That isn’t a d66 roll: each die only goes 1–6, so tiles run 11–16, 21–26 … 61–66.</div>' : ''}${t.doors ? `<div class="say">${t.doors.length} way${t.doors.length>1?'s':''} out${t.from?', one of them back the way you came':''}.</div>` : ''}
   ${XENV()==='c' && ev!=='a' ? xcavFeat(t) : ''}${ev==='a' ? `${xsel('c', t.r.c, `Roll 2d6 on the Abyss Room Contents table: what’s in this ${t.kind==='corr'?'corridor':'room'}?`, CONTENT_A, 'Look it up…')}<div class="say">Abyss Room Contents ${ref(1046,'p.1046')} and its flowchart ${ref(1065,'p.1065')}. Corridors are empty on 5, 8, 11 and 12, and a trap on 10.</div>` : `${xsel('c', t.r.c, `Roll 2d6 on the Tile Content Table: what’s in this ${t.kind==='corr'?'corridor':'room'}?`, CONTENT_N, 'Look it up…')}<div class="say">Tile Content Table ${ref(152,'p.152')}. Rooms and corridors read different columns.</div>`}
@@ -4926,6 +4975,26 @@ function exploreClick(d){
  if(d.xdun!==undefined){ const k = +d.xdun, dd = t && t.doors && t.doors[k]; if(!dd || !dd.man || dd.to===null || dd.to===undefined) return undefined; const me = X.cur, tt = X.tiles[dd.to];
   if(tt && tt.doors) tt.doors.forEach(o=>{ if(o.to===me && o.man) { o.to = null; delete o.man; } }); const was = dd.to; dd.to = null; delete dd.man;
   return `${t.start?'Start':`Tile ${me}`}: ${String(doorName(t,k)).toLowerCase()} door unlinked from ${X.tiles[was] && X.tiles[was].start ? 'the start' : `tile ${was}`}`; }
+ if(d.xlk){ const k = +d.k, dd = t && t.doors && t.doors[k], L = dd && dd.lk, a = String(d.xlk), dn = dd ? String(doorName(t,k)).toLowerCase() : '', here = t && t.start ? 'Start' : `Tile ${X.cur}`;
+  if(!dd || !L || (dd.to!==null && dd.to!==undefined)) return undefined;
+  if(a==='cancel'){ delete dd.lk; return `${here}: put off the ${dn} door`; }
+  if(a==='reroll'){ dd.lk = {k:''}; return `${here}: ${dn} door, Door Table again`; }
+  if(a.startsWith('t:')){ const kk = a.slice(2); if(!LKN[kk]) return undefined; dd.lk = {k:kk};
+   if(kk==='none'){ dd.lk.st = 'open'; return xGoThrough(X, t, k, `${here}: ${dn} door unlocked`); }
+   return `${here}: ${dn} door is a ${LKN[kk][0].toLowerCase()}`; }
+  if(a.startsWith('L:')){ const v = +a.slice(2); if(!(v>=1 && v<=6)) return undefined; L.L = hclNow() + v; return `${here}: ${LKN[L.k][0].toLowerCase()} is L${L.L}`; }
+  if(a==='pickfail'){ L.pick = 'fail'; return `${here}: couldn’t pick the ${dn} door`; }
+  if(a==='stuck'){ if(L.k==='iron' && !L.pick) L.pick = 'fail'; L.st = 'stuck'; return `${here}: the ${dn} door stays shut`; }
+  if(a==='retry'){ delete L.st; return `${here}: trying the ${dn} door again`; }
+  if(a==='wand'){ L.w = (L.w||0) + 1; return `${here}: noise at the ${dn} door: Wandering Monsters`; }
+  if(a.startsWith('open:')){ const how = a.slice(5);
+   if(how==='clue3'){ if((S.p.clues||0)<3) return undefined; S.p.clues -= 3; }
+   if(how==='clue1'){ if((S.p.clues||0)<1) return undefined; S.p.clues -= 1; }
+   if(how==='gadget'){ const g = S.heroes.find(h=>h.life>0 && (h.uses||[]).some(u=>u.name==='Gadget points' && u.left>0)); if(!g) return undefined; const u = g.uses.find(u=>u.name==='Gadget points' && u.left>0); u.left--; }
+   L.st = 'open'; L.how = how; if(how==='spell') L.dest = true;
+   const HOW = {bash:'bashed open', pick:'picked open', spell:'destroyed by a spell', cast:'opened by a spell', clue3:'opened with 3 Clues', illu:'opened by the illusionist', trap:'opened (trap dealt with)', clue1:'opened with 1 Clue', gadget:'opened with a Gadget point'};
+   return xGoThrough(X, t, k, `${here}: ${LKN[L.k][0].toLowerCase()} ${HOW[how]||'opened'}`); }
+  return undefined; }
  if(d.xdadd){ if(!t || !t.doors || !SIDEN[d.xdadd]) return undefined; t.doors.push({s:d.xdadd, to:null}); t.cdoors = true; return `${t.start?'Start':`Tile ${X.cur}`}: added a ${SIDEN[d.xdadd].toLowerCase()} door`; }
  if(d.xdrm!==undefined){ const k = +d.xdrm, D = t && t.doors, dd = D && D[k]; if(!dd || D.length<2 || (dd.to!==null && dd.to!==undefined) || (k===t.ent && t.from)) return undefined;
   const nm = String(doorName(t, k)||'').toLowerCase(), me = X.cur; D.splice(k, 1); t.cdoors = true;
@@ -4934,6 +5003,7 @@ function exploreClick(d){
   return `${t.start?'Start':`Tile ${me}`}: removed the ${nm} door`; }
  if(d.xblk!==undefined){ const dd = t && t.doors && t.doors[+d.xblk]; if(!dd || (dd.to!==null && dd.to!==undefined)) return undefined; dd.blk = !dd.blk; if(!dd.blk) delete dd.blk; return `${t.start?'Start':`Tile ${X.cur}`}: ${String(doorName(t, +d.xblk)||'').toLowerCase()} door ${dd.blk?'blocked (map edge)':'unblocked'}`; }
  if(d.xdoor!==undefined){ const k = +d.xdoor, dd = t && t.doors && t.doors[k]; if(!dd || dd.blk) return undefined; const from = X.cur;
+  if((dd.to===null || dd.to===undefined) && doorsOn() && !(dd.lk && dd.lk.st==='open')){ if(!dd.lk){ dd.lk = {k:''}; return `${t.start?'Start':`Tile ${from}`}: Door Table for the ${String(doorName(t,k)).toLowerCase()} door`; } return null; }
   if(dd.to!==null && dd.to!==undefined && X.tiles[dd.to]){ const tt = X.tiles[dd.to]; X.cur = dd.to; X.walk = true; X.back = undefined; tt.passes = tt.passes || []; tt.passes.push({res:'', at:Date.now()}); xtop();
    return `Walked from ${X.tiles[from].start?'the start':`tile ${from}`} to ${tt.start?'the start':`tile ${dd.to}`}`; }
   X.tiles.push({kind:'room', r:{}, fought:{}, at:Date.now(), from:{t:from, d:k}}); X.cur = X.tiles.length-1; dd.to = X.cur; X.walk = false; X.back = undefined; xtop();
@@ -5723,12 +5793,15 @@ function renderPad(){
  }
  void actsOld; const blocked = !inPh && !alive.some(can);
  if(atk && h.rl>0 && padSpell<0 && !padCast){ $('padc').innerHTML = head + runHead + cwarn0() + acts + `<div class="say">No attack roll this turn: the gun is empty. Reload, or pick a spell or item instead.</div>`; return; }
+ const ak = atk && padSpell<0 && !padCast && ammoOn() ? ammoKind(h) : null, aleft = ak ? ammoLeft(h, ak) : 0;
+ if(ak && aleft<=0){ $('padc').innerHTML = head + runHead + acts + `<div class="alert">${esc(who_(h))} has no ${AMMO[ak][2]} left and can’t shoot ${ref(81,'p.81')}. Pick a spell or item, or switch to a melee weapon on the Party tab.<div class="row"><button class="btn sm" data-ammogive="${ak}" data-hid="${h.id}">Add a ${AMMO[ak][0].toLowerCase()}</button><span class="lbl">if one came with the weapon, or you bought one</span></div></div>`; return; }
+ const ammoLine = ak ? `<div class="say ammol"><b>${aleft}</b> ${aleft===1?AMMO[ak][1]:AMMO[ak][2]} left. This shot uses 1${major?'':', or 1 per foe it kills'} ${ref(81,'p.81')}.</div>` : '';
  if(inPh && atk && noWeapon && padSpell<0 && !padCast){ $('padc').innerHTML = head + cwarn0() + acts + `<div class="say">${rngStep ? 'No ranged weapon or spell ready: wait for melee.' : 'At the back of a corridor with nothing to shoot or cast.'}</div>`; return; }
  if(blocked){ $('padc').innerHTML = head + `<div class="alert">${atk ? (corr ? 'Every hero who can attack has acted: in a corridor only 2 heroes fight in melee (the rest can only shoot or cast).' : 'Every hero has already acted this round.') : (dd>=T ? `All ${T} of the foes' attacks have been defended this round.` : 'In a corridor only the 2 front heroes defend, and they’ve taken all they can.')} Tap <b>Next round</b> when you're ready.${atk ? ' To fix a mistake, tap a hero’s name in the round box to change who has acted.' : ' To fix a mistake, use Undo.'}</div><div class="row" style="margin-top:8px"><button class="btn solid" data-prnext>Next round</button></div>`; return; }
  function cwarn0(){ return ''; }
  const cwarn = corr ? `<div class="say cwarn">In a corridor: ${atk ? `only marching positions 1 and 2 (${S.heroes.filter(isFront).map(x=>esc(who_(x))).join(' and ')}) fight in melee; anyone can shoot or cast. ${noMelee?'<b>This hero is at the back: shoot or cast only.</b>':''}` : `at most 2 foes attack, ${R.rear ? 'they ambushed you from behind, so positions 3 and 4 defend.' : `and only positions 1 and 2 (${S.heroes.filter(isFront).map(x=>esc(who_(x))).join(' and ')}) defend. If Wandering Monsters sneak up from behind, tick “Ambushed from behind” in the round box.`}`} ${ref(95,'p.95')}</div>` : '';
  const casting = atk && (padSpell>=0 || !!padCast), csp = casting ? (padCast ? padCast.sp : h.slots[padSpell].s) : '';
- $('padc').innerHTML = head + runHead + who + cwarn + acts + modRow(h, atk, casting, csp) + (()=>{ const tray = dtrayHTML(padDice, dmax, dex, casting ? castRows(h, csp, g).reduce((a,r)=>a+r[1],0) : bon, done), toast = /class="pres/.test(rollX) || (padDice.length>0 && !done);
+ $('padc').innerHTML = head + runHead + who + cwarn + ammoLine + acts + modRow(h, atk, casting, csp) + (()=>{ const tray = dtrayHTML(padDice, dmax, dex, casting ? castRows(h, csp, g).reduce((a,r)=>a+r[1],0) : bon, done), toast = /class="pres/.test(rollX) || (padDice.length>0 && !done);
    return toast ? `<div class="pgrid">${bdX}</div><div class="ptoast${faceAt||padToastNew?' in':''}" role="status">${tray}${rollX}</div>` : `<div class="pgrid">${bdX}<div class="proll">${tray}${rollX}${typedX}</div></div>`; })();
  padToastNew = false;
 }
@@ -5758,6 +5831,7 @@ $('pad').addEventListener('click', e=>{ const b = e.target.closest('button'); if
    healFrom = ''; if(PH()){ rnd().acted[c.id] = true; phaseNext(); } render(); commit(`${who(c)} heals ${who(x)}: rolled ${healDie}+${tot-healDie} = ${tot}, +${x.life-before} Life (${x.life}/${x.max})${tot>x.life-before?` · ${tot-(x.life-before)} wasted`:''}`); return; }
  if('padx' in d){ padFor = -1; renderPad(); return; }
  if(d.tot!==undefined){ applyTotal(+d.tot); return; }
+ if(d.ammogive){ const x = byId(d.hid), k = d.ammogive; if(x && AMMO[k]){ addGear(x, AMMO[k][0]); render(); renderPad(); commit(`${who(x)} takes a ${AMMO[k][0].toLowerCase()} (${ammoLeft(x,k)} ${AMMO[k][2]})`); } return; }
  if(d.ph){ padHero = d.ph; padDice = []; padSpell = -1; padSleep = 0; padXReset(); const P = PH(); if(P && P.step==='defend' && P.atk[P.ai]) P.atk[P.ai].hero = d.ph; renderPad(); return; }
  if(d.pspell!==undefined){ padSpell = +d.pspell; padCast = null; padDice = []; padSleep = 0; delete padX.mrOk; if(padSpell>=0) delete padX.rage; renderPad(); return; }
  if(d.psl){ padSleep = +d.psl; vib(); renderPad(); return; }
@@ -5768,13 +5842,14 @@ $('pad').addEventListener('click', e=>{ const b = e.target.closest('button'); if
  const g = S.enc.g[padFor], h = byId(padHero); if(!g) return;
  const fname = g.name||TNAME[g.t], eqs = padDice.join('+');
  if(d.papply!==undefined){ stageMark('atk', h&&h.id, padFor, {fx: h ? (padSpell>=0 && h.slots && h.slots[padSpell] ? FXOF(h.slots[padSpell].s) : padCast ? FXOF(padCast.sp) : stats(h).ranged ? 'shot' : '') : ''}); const k = +d.papply, hb4 = g.hit; g.hit = Math.min(g.n, g.hit + k); mileHit(h, g, hb4, h && padSpell>=0 && h.slots && h.slots[padSpell] ? h.slots[padSpell].s : padCast ? padCast.sp : '', k); if(h) rnd().acted[h.id] = true;
+   let ammoMsg = ''; if(h && padSpell<0 && !padCast && ammoOn()){ const ak = ammoKind(h); if(ak){ const want = isMajor(g) ? 1 : Math.max(1, g.hit - hb4), got = ammoSpend(h, ak, want), left = ammoLeft(h, ak); ammoMsg = ` · ${got} ${got===1?AMMO[ak][1]:AMMO[ak][2]} used, ${left} left`; } }
    if(h && padSpell<0 && !padCast && !stats(h).ranged){ const R = rnd(); R.melee = R.melee || {}; R.melee[h.id] = true; }
    const wasSpell = padSpell>=0 || !!padCast, sub = padX.sub, keepTurn = afterHit(h, k, wasSpell);
    if(keepTurn){ if(h) delete rnd().acted[h.id]; render(); commit(`${who(h)} throws a star: ${k} on ${fname}. Second star:`); return; }
    if(h && padCast){ const sp = padCast.sp, src = padCast.t; spendItem(h, padCast.k); padCast = null; padXReset(); if(PH()) phaseNext(); else padFor = -1; render(); commit(`${who(h)} casts ${sp} from a ${src==='wand'?'wand':src==='book'?'page of the Book of Skalitos':'scroll'} (${eqs}): ${k ? `${k} ${sp==='Sleep'?'asleep':isMajor(g)?'damage':(k===1?'kill':'kills')}` : 'wasted'} on ${fname}`); return; }
    if(h && padSpell>=0 && h.slots && h.slots[padSpell]){ const sp = h.slots[padSpell].s; if(padX.keep){ const tn = ['Spell Efficiency','Spellwoven'].find(t=>hasT(h,t) && !(h.tUsed||{})[t]); if(tn){ h.tUsed = h.tUsed||{}; h.tUsed[tn] = 1; } } else h.slots[padSpell].used = true; padSpell = -1; padXReset(); if(PH()) phaseNext(); else padFor = -1; render(); commit(`${who(h)} casts ${sp} (${eqs}): ${k ? `${k} ${sp==='Sleep'?'asleep':isMajor(g)?'damage':(k===1?'kill':'kills')}` : 'wasted'} on ${fname}`); return; }
    padXReset(); if(PH()) phaseNext(); else padFor = -1; render();
-   if(k) commit(`${h?who(h):'Hero'} rolled ${eqs}: ${k} ${isMajor(g)?'damage':(k===1?'kill':'kills')} on ${fname}${sub?' (subdued)':''}`); else commit(`${h?who(h):'Hero'} missed ${fname}`); return; }
+   if(k) commit(`${h?who(h):'Hero'} rolled ${eqs}: ${k} ${isMajor(g)?'damage':(k===1?'kill':'kills')} on ${fname}${sub?' (subdued)':''}${ammoMsg}`); else commit(`${h?who(h):'Hero'} missed ${fname}${ammoMsg}`); return; }
  if('pblock' in d){ stageMark('block', h&&h.id, padFor); afterDef(h); padXReset(); if(h){ const R = rnd(); R.def[h.id] = (R.def[h.id]||0) + 1; } if(PH()) phaseNext(); else padFor = -1; render(); commit(`${h?who(h):'Hero'} blocked ${fname}`); return; }
  if(d.plose && h){ let n = +d.plose; const red = padX.red, sos = padX.sos; if(red){ n = Math.max(0, n-1); if(red==='Tough as Stone'){ S.enc.tas = S.enc.tas||{}; S.enc.tas[h.id] = 1; } else { h.tUsed = h.tUsed||{}; h.tUsed[red] = red==='Unyielding Form' ? (+h.tUsed[red]||0) + 1 : 1; } }
    stageMark(padMode==='def'?'hit':'hit', h.id, padFor, {n}); h.life = clamp(h.life - n, 0, h.max);
@@ -5799,6 +5874,14 @@ const canAct = h => h.life>0 && !h.out && !condOf(h).stone && !condOf(h).para;
 const targetable = h => h.life>0 && !h.out && !condOf(h).stone;
 const madCap = h => h.lvl + (h.cls==='Wizard' ? 1 : 0);
 const FIREARM = new Set(['Handgun','Black powder rifle']);
+/* v11.10: optional ammo tracking (p.81): every shot uses 1, a shot that kills several Minor Foes uses 1 per foe slain */
+const ammoOn = () => !!OPT().ammo;
+const AMMO = {a:['Quiver of arrows','arrow','arrows'], s:['Bag of shot','shot','shots']};
+function ammoKind(h){ const eq = h.eq || eqFor(h.cls), t = eq.main, w = WEAP[t]; if(!w || !String(w[1]||'').startsWith('r')) return null;
+ const names = [t].concat(Array.isArray(w[2]) ? w[2] : w[2] ? [w[2]] : []).join('|');
+ if(/Handgun|rifle|musket|pistol|firearm/i.test(names)) return 's'; if(/bow/i.test(names)) return 'a'; return null; }
+function ammoLeft(h, k){ return (h.gear||[]).filter(g=>(g.base||g.n)===AMMO[k][0]).reduce((a,g)=>a + (g.ch||0) + Math.max(0,(g.q||1)-1)*(g.cm||12), 0); }
+function ammoSpend(h, k, n){ let used = 0; while(used<n){ const i = (h.gear||[]).findIndex(g=>(g.base||g.n)===AMMO[k][0] && ((g.ch||0)>0 || (g.q||1)>1)); if(i<0) break; spendItem(h, i); used++; } return used; }
 const GEMS = new Set(['Gem','Jewel','Jewelry','Glittering Crystal']);
 /* class gear (p.24–64): what each core class may wear and wield */
 const ALLOW = {
@@ -7319,6 +7402,8 @@ function settingsHTML(){ const o = OPT(), th = K.theme ? K.theme() : 'night', md
   <h3>Rulebook</h3>
   <div class="srow"><span class="stl">${K.state && K.state().pdf ? 'Book loaded' : 'No book loaded'}<small>The PDF stays on this device</small></span><button class="btn sm solid" data-setpdf>${K.state && K.state().pdf ? 'Change PDF' : 'Choose PDF'}</button></div>
   <h3>Optional rules</h3>
+  ${setTog('doors', !!o.doors, 'Door Table', 'Going through an unexplored door asks for a 2d6 Door Table roll first: locked, iron, sealed, illusionary, trapped and lever doors.', 109)}
+  ${setTog('ammo', !!o.ammo, 'Track arrows and shot', 'Each shot with a bow or crossbow uses 1 arrow from a quiver (12), each firearm shot 1 from a bag of shot (12); a shot that kills several foes uses 1 per foe. Out of ammo, no shooting.', 81)}
   ${setTog('mile', o.mile, 'Milestones', 'Each hero can chase a goal for a permanent bonus. Adds a Milestone box to hero sheets and its costs to Town.', 120)}
   <div class="srow"><span class="stl">Experience ${ref(117,'p.117')}<small>${o.xp==='old'?'No XP rolls: earn XP from foe levels and treasure, spend (Tier+2)×100 to level up (Tallies).':o.xp==='slower'?'XP are stored: spend XP equal to the new Level for an XP roll, +1 per extra XP; training costs gold at each new Tier.':o.xp==='slow'?'No XP rolls: one surviving hero levels up after each adventure that meets its goal (in Town).':'XP rolls from Minor fights, Major Foes, the Final Boss and Secrets.'}</small></span><span class="row">${setSeg('xp', o.xp, [['classic','Classical'],['slow','Slow & Sure'],['old','Old School'],['slower','Slower']])}</span></div>
   <div class="shouse"><div class="trow" style="display:block"><span class="tl">Elf and halfling Stealth<small>The book disagrees with itself: the class pages say Elf +1, Halfling +L; the p.78 summary says +½L for both.</small></span>
@@ -7359,7 +7444,7 @@ function bindSettings(el){
   if(d.setk==='theme'){ K.setTheme && K.setTheme(d.setv); renderSettings(); return; }
   if(d.setk==='mode'){ K.setMode && K.setMode(d.setv); renderSettings(); return; }
   if(d.setk==='xp'){ setOpt('xp', d.setv); render(); note('Experience: '+({classic:'Classical',slow:'Slow and Sure',old:'Old School',slower:'Slower Advancement'})[d.setv]); return; }
-  if(d.opt){ setOpt(d.opt, !OPT()[d.opt]); render(); note(`Milestones ${OPT().mile?'on':'off'}`); return; }
+  if(d.opt){ setOpt(d.opt, !OPT()[d.opt]); render(); note(`${({doors:'Door Table', ammo:'Ammo tracking'})[d.opt]||'Milestones'} ${OPT()[d.opt]?'on':'off'}`); return; }
   if('setfs' in d){ const f = document.querySelector('#ptabs [data-fs]') || document.querySelector('[data-fs]'); f && f.click(); return; }
   if('setpdf' in d){ const f = $('file2'); if(f){ setOpen = false; renderSettings(); f.click(); } return; }
   if(expClick(d, el)) return;
