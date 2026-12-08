@@ -982,6 +982,9 @@ tr:first-child td{border-top:0}
 .gstart .xroll{margin:6px 0}
 .ffirst{margin:6px 0;padding:6px 10px;border-left:5px solid var(--s-combat);background:var(--paper2);color:var(--ink)}
 .xexit{border-color:var(--s-combat)}
+.xhome{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 10px;padding:8px 12px;border-left:5px solid #46A758;background:var(--paper2);font-size:15px;line-height:1.35}
+.xhome b{font:800 16px var(--f-disp);text-transform:uppercase;letter-spacing:.03em;color:#46A758}
+.xdoor.out.won{border-color:#46A758;border-width:3px}.xdoor.out.won b{color:#46A758}
 .xend{border-color:var(--s-roll)}
 .xstep.rest .xroll{border-left:5px solid var(--hc,var(--rule));padding-left:8px}
 /* v6 phases */
@@ -1909,6 +1912,13 @@ html.no-abyss a[href="#abyss"],html.no-abyss section#abyss{display:none}
 .lohead h2{margin:0;font:900 44px/1 var(--f-disp);font-style:italic;text-transform:uppercase;color:var(--hct,var(--hc))}
 .lohead span{font:600 15px var(--f-ui);color:var(--ink2)}
 .loslots{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}
+.loslots .slot{width:100%!important;box-sizing:border-box}
+.loslots .slot[data-sdrag],.shslots .slot[data-sdrag]{touch-action:none;cursor:grab}
+.loslots .slot .slotsel,.shslots .slot .slotsel{left:auto;right:0;width:64px}
+.loslots .slot::after,.shslots .slot::after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--ink2);pointer-events:none}
+.shstash.dropon{outline:4px solid #46A758;outline-offset:2px}.shstash{margin-top:12px}
+.slot.dropon,.lo-pack.dropon{outline:4px solid #46A758;outline-offset:2px}.slot.dropno{outline:4px solid #E5484D;outline-offset:2px}
+.locust{align-items:center}.lcbtn{position:relative;overflow:hidden}.lcbtn select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px}
 .loslots .slot{min-height:100px;padding:12px 14px;border:3px solid var(--ink);gap:4px}
 .loslots .slot b{font:800 24px/1.05 var(--f-disp);text-transform:uppercase}
 .loslots .slot small{font:600 14px var(--f-ui);color:var(--ink2)}
@@ -3776,15 +3786,31 @@ function worn(h, slot){ const eq = h.eq || {}, G = h.gear || [], idk = ID_OF[slo
  if(slot==='shield') return eq.shield ? G.find(x=>slotOf(x)==='shield' && gbase(x)==='Shield') || G.find(x=>slotOf(x)==='shield') || null : null;
  const want = slot==='main' ? eq.main : eq.armor;
  return G.find(x=>slotOf(x)===slot && !isMW(gbase(x)) && gbase(x)!=='Magic armor' && gbase(x)!=='Leafsteel armor' && (slot==='main'?wType(x):aType(x))===want) || null; }
+/* v11.12: a lantern (or torches) held in the off hand, or hung on a shield with a lantern hook (p.84, p.110) */
+const LIGHTS = new Set(['Lantern','Torches (dozen)']);
+const isLight = g => !!g && LIGHTS.has(gbase(g));
+const hasHook = h => (h.gear||[]).some(x=>gbase(x)==='Lantern hook');
+const twoHanded = h => ((WEAP[(h.eq||{}).main]||WEAP.None)[1]||'').length > 1;
+function lightG(h){ const eq = h.eq || {}; if(!eq.lant || !eq.lid) return null; const g = (h.gear||[]).find(x=>x.id===eq.lid && isLight(x)); if(!g || twoHanded(h)) return null;
+ if(eq.lant==='hand') return eq.shield ? null : g; if(eq.lant==='hook') return eq.shield && hasHook(h) ? g : null; return null; }
+function lightOn(h, g, where){ h.eq = h.eq || eqFor(h.cls); if(twoHanded(h)) return {err:`${who(h)}’s hands are both on the ${h.eq.main.toLowerCase()}`};
+ let tail = '';
+ if(where==='hook'){ if(!hasHook(h)) return {err:`${who(h)} has no lantern hook`}; if(!h.eq.shield) return {err:'The hook hangs on a shield: equip a shield first'}; }
+ else if(h.eq.shield){ h.eq.shield = false; delete h.eq.sid; tail = ' (shield put away)'; }
+ h.eq.lant = where; h.eq.lid = gid(g); S.p.light = h.id;
+ return `${who(h)} ${where==='hook' ? `hangs the ${g.n.toLowerCase()} on the shield’s hook` : `holds the ${g.n.toLowerCase()}`}${tail}`; }
+function lightOff(h, quiet){ const eq = h.eq || {}; const was = lightG(h); delete eq.lant; delete eq.lid;
+ if(S.p.light===h.id){ const o = S.heroes.find(x=>x!==h && x.life>0 && lightG(x)); S.p.light = o ? o.id : ''; }
+ return was && !quiet ? `${who(h)} puts the ${was.n.toLowerCase()} away` : ''; }
 function equip(h, g){ const sl = slotOf(g); h.eq = h.eq || eqFor(h.cls);
- if(sl==='main'){ h.eq.main = wType(g); h.eq.mid = gid(g); const two = (WEAP[h.eq.main]||WEAP.None)[1].length > 1; if(two && h.eq.shield){ h.eq.shield = false; delete h.eq.sid; return `${who(h)} wields the ${g.n} in both hands (shield put away)`; } return `${who(h)} wields the ${g.n}`; }
+ if(sl==='main'){ h.eq.main = wType(g); h.eq.mid = gid(g); const two = (WEAP[h.eq.main]||WEAP.None)[1].length > 1; if(two && (h.eq.shield || h.eq.lant)){ const what = h.eq.shield ? 'shield' : 'lantern'; if(h.eq.lant) lightOff(h, true); h.eq.shield = false; delete h.eq.sid; return `${who(h)} wields the ${g.n} in both hands (${what} put away)`; } return `${who(h)} wields the ${g.n}`; }
  if(sl==='armor'){ h.eq.armor = aType(g); h.eq.aid = gid(g); return `${who(h)} wears the ${g.n}`; }
- if(sl==='shield'){ h.eq.shield = true; h.eq.sid = gid(g); return `${who(h)} takes up the ${g.n}`; }
+ if(sl==='shield'){ let tail = ''; if(h.eq.lant==='hand'){ if(hasHook(h)){ h.eq.lant = 'hook'; tail = ' (lantern onto its hook)'; } else { lightOff(h, true); tail = ' (lantern put away)'; } } h.eq.shield = true; h.eq.sid = gid(g); return `${who(h)} takes up the ${g.n}${tail}`; }
  return null; }
 function unequip(h, g){ const sl = slotOf(g); h.eq = h.eq || eqFor(h.cls);
  if(sl==='main'){ h.eq.main = 'None'; delete h.eq.mid; return `${who(h)} puts the ${g.n} away`; }
  if(sl==='armor'){ h.eq.armor = 'None'; delete h.eq.aid; return `${who(h)} takes off the ${g.n}`; }
- if(sl==='shield'){ h.eq.shield = false; delete h.eq.sid; return `${who(h)} puts the ${g.n} away`; }
+ if(sl==='shield'){ h.eq.shield = false; delete h.eq.sid; let tail = ''; if(h.eq.lant==='hook'){ h.eq.lant = 'hand'; tail = ' (lantern back in hand)'; } return `${who(h)} puts the ${g.n} away${tail}`; }
  return null; }
 const carriesType = (h, slot) => (h.gear||[]).some(x=>slotOf(x)===slot && (slot==='shield' || (slot==='main' ? wType(x)===h.eq.main : aType(x)===h.eq.armor)));
 // new gear goes on if that slot is empty or holds something the hero doesn't actually carry
@@ -3794,7 +3820,7 @@ function autoEquip(h, g){ const sl = slotOf(g); if(!sl || sl==='ring' || (g.lvl 
  if(empty || !others){ equip(h, g); return sl==='main' ? ' · wielded' : sl==='armor' ? ' · worn' : ' · shield up'; }
  return sl==='main' ? ' · tap Wield on it to switch' : ' · tap Wear on it to switch'; }
 // remove-safe: if the item that left was equipped, the slot empties
-function afterRemove(h, g, wasOn){ if(!wasOn || (h.gear||[]).includes(g)) return; unequip(h, g); const sl = slotOf(g), next = (h.gear||[]).find(x=>slotOf(x)===sl); if(next) equip(h, next); }
+function afterRemove(h, g, wasOn){ if(h.eq && h.eq.lid && g && g.id===h.eq.lid && !(h.gear||[]).includes(g)) lightOff(h, true); if(gbase(g||{})==='Lantern hook' && h.eq && h.eq.lant==='hook' && !hasHook(h)) h.eq.lant = 'hand'; if(!wasOn || (h.gear||[]).includes(g)) return; unequip(h, g); const sl = slotOf(g), next = (h.gear||[]).find(x=>slotOf(x)===sl); if(next) equip(h, next); }
 const isOn = (h, g) => { const sl = slotOf(g); return sl==='ring' ? true : sl ? worn(h, sl)===g : false; };
 const carries = (h, name) => (h.gear||[]).some(x=>gbase(x)===name);
 
@@ -3879,7 +3905,7 @@ function setLevel(h, l){
  syncUses(h);
  fitSlots(h);
 }
-function resetCombat(){ const out = []; S.heroes.forEach(h=>{ if(h.cus && !h.cus.keep && (h.cus.a || h.cus.d)){ out.push(`${who(h)}: custom bonus cleared`); delete h.cus; } }); S.enc.chant = ''; S.enc.weak = false; S.enc.round = null; S.enc.ph = null; padFor = -1; healFrom = ''; padXReset();
+function resetCombat(){ const out = []; petBury().forEach(n=>out.push(`The ${n.toLowerCase()} is dead and gone (buy another in Town)`)); S.heroes.forEach(h=>{ if(h.cus && !h.cus.keep && (h.cus.a || h.cus.d)){ out.push(`${who(h)}: custom bonus cleared`); delete h.cus; } }); S.enc.chant = ''; S.enc.weak = false; S.enc.round = null; S.enc.ph = null; padFor = -1; healFrom = ''; padXReset();
  S.heroes.forEach(h=>{ if(h.out){ h.out = false; out.push(`${who(h)} rejoins the party`); } h.rl = 0; });
  if(S.enc.gun){ out.push('A firearm was fired: the next Wandering Monster roll is 1 higher (p.87)'); } S.enc.gun = false; S.enc.tg = {}; S.enc.tas = {};
  S.heroes.forEach(h=>{ if(h.fx){ const bp = h.fx.bf || h.fx.bpen; h.fx = bp ? {bpen:true} : {}; if(bp) out.push(`${who(h)}: −1 Attack for 6 rooms after Berserk Fighting (switch it off when it ends)`); } });
@@ -4916,7 +4942,7 @@ function doorsHTML(t, i, lead){ const X = xs(), D = t.doors||[];
   if(d.lk && d.lk.st!=='open') return xlkHTML(t, k, d, xds(k));
   return `<div class="xdrow"><button class="xdoor new xd3" data-xdoor="${k}">${xds(k)}<span class="xdt"><b>Unexplored</b><small>${doorsOn() && !d.lk ? 'Roll on the Door Table first' : 'Place a new tile here'}</small></span><span class="xda" aria-hidden="true">+</span></button><button class="btn sm xblk" data-xblk="${k}" aria-pressed="false">Blocked</button></div>`; }).join('');
  const open = D.filter(d=>(d.to===null || d.to===undefined) && !d.blk).length, blk = D.filter(d=>(d.to===null || d.to===undefined) && d.blk).length;
- return `<div class="xdoors"><div class="lolbl">${lead || 'Where next?'} This ${t.start?'tile':t.kind==='corr'?'corridor':'room'} has ${D.length} way${D.length>1?'s':''} out${open?` · ${open} unexplored`:''}${blk?` · ${blk} blocked`:''}</div>${rows}<button class="btn sm xdedb" data-xded>Edit doors</button>${t.start ? `<button class="xdoor out" data-xout><b class="xds">⇱</b><span class="xdt"><b>Leave the dungeon</b><small>Back to town</small></span><span class="xda" aria-hidden="true">→</span></button>` : ''}</div>`; }
+ return `<div class="xdoors"><div class="lolbl">${lead || 'Where next?'} This ${t.start?'tile':t.kind==='corr'?'corridor':'room'} has ${D.length} way${D.length>1?'s':''} out${open?` · ${open} unexplored`:''}${blk?` · ${blk} blocked`:''}</div>${rows}<button class="btn sm xdedb" data-xded>Edit doors</button>${t.start ? `<button class="xdoor out${S.p.boss?' won':''}" data-xout><b class="xds">⇱</b><span class="xdt"><b>Leave the dungeon</b><small>Back to town</small></span><span class="xda" aria-hidden="true">→</span></button>` : ''}</div>`; }
 function entryHTML(t){ if(!t.from || !(t.doors||[]).length) return '';
  const X = xs(), ft = X.tiles[t.from.t], fd = ft && ft.doors && ft.doors[t.from.d];
  return `<div class="xent"><div class="lolbl">Which door did you come in through?${fd?` (from ${ft.start?'the start':`tile ${t.from.t}`}'s ${esc(doorName(ft, t.from.d)).toLowerCase()} door)`:''}</div>
@@ -4962,10 +4988,9 @@ function exploreHTML(){
   ${ev!=='a' && expOn('abyss') && X.tiles.length && S.heroes.filter(h=>h.life>0 && !isRet(h)).every(h=>h.lvl>=5) ? `<div class="row"><button class="btn sm" data-xenvgo="a">Stairs down to the Abyss (a tile on the map edge) →</button>${ref(1004,'p.1004')}</div>` : ''}
   ${X.tiles.length ? twStrip() : ''}${bodiesHTML()}${affRemind(X)}
   <div class="row xtop"><button class="btn solid" data-xnew="1" ${X.tiles.length && !(t && t.doors) ?'':'hidden'}>New tile</button><button class="btn" data-xback ${X.tiles.length>1 && !(t && t.doors) ?'':'hidden'}>Walk back through a tile…</button>${X.tiles.length?`<span class="grow"></span>${!S.p.boss && !X.done ? '<button class="btn sm" data-xout>Leave the dungeon…</button>' : ''}`:''}</div>
-  ${X.done ? exitHTML(X) : ''}
+  ${exitHTML(X)}
   ${X.back ? (()=>{ try{ return backHTML(X); }catch(err){ return `<div class="alert">Walk back hit a snag (${esc(err.message)}). Send Claude a backup so it can be fixed.</div>`; } })() : ''}
   ${body}
-  ${!X.done ? exitHTML(X) : ''}
   ${X.tiles.length>1 ? `<div class="xjump"><label class="lbl" for="xjump">Jump to a tile (to fix something)</label><select id="xjump" data-xjump><option value="">Pick a tile…</option>${X.tiles.map((x,i)=>`<option value="${i}"${i===X.cur?' disabled':''}>${x.start?'Start':`Tile ${i} · ${x.kind==='corr'?'Corridor':'Room'}`}${x.r && x.r.c ? ' · '+esc(CLAB[x.r.c]||x.r.c) : ''}</option>`).join('')}</select></div>` : ''}
  </div>`;
 }
@@ -5033,7 +5058,7 @@ function exploreClick(d){
  if('xrest' in d && t){ t.rest = {open:true, pick:{}}; return null; }
  if('xrestx' in d && t){ delete t.rest; return null; }
  if('xrestgo' in d && t && t.rest){ return doRest(t); }
- if('xout' in d){ bodiesOut(); if(!S.p.boss && !X.confirmOut){ X.confirmOut = true; } X.done = true; X.back = undefined; delete X.setOut; if(!X.madHealed && (S.p.majWon||0)>0){ X.madHealed = true; S.heroes.forEach(h=>{ if((h.mad||0)>0) h.mad--; }); } return S.p.boss ? 'Out alive: adventure complete!' : 'Left the dungeon'; }
+ if('xout' in d){ xtop(); bodiesOut(); petBury(); if(!S.p.boss && !X.confirmOut){ X.confirmOut = true; } X.done = true; X.back = undefined; delete X.setOut; if(!X.madHealed && (S.p.majWon||0)>0){ X.madHealed = true; S.heroes.forEach(h=>{ if((h.mad||0)>0) h.mad--; }); } return S.p.boss ? 'Out alive: adventure complete!' : 'Left the dungeon'; }
  if('xundone' in d){ X.done = false; return null; }
  if('xnext' in d){ twAdvEnd(); bodiesOut(); petBury(); S.heroes.forEach(x=>{ x.life = x.max; x.uses.forEach(refillU); (x.slots||[]).forEach(s=>s.used=false); x.tUsed = {}; x.drank = false; x.band = false; x.out = false; x.rl = 0; });
    S.p = {major:0, minor:0, verm:0, clues:S.p.clues, rest:false, boss:false, light:S.p.light, xp:S.p.xp, lastLev:'', fall:S.heroes.filter(fallen).map(h=>h.id)}; S.enc = {g:[]}; S.ex = {tiles:[], cur:-1}; S.loot = null; return 'New adventure: everyone healed and refreshed, map cleared'; }
@@ -5117,8 +5142,8 @@ function exitHTML(X){
    ${S.p.xp ? `<div class="alert">You still have ${S.p.xp} XP roll${S.p.xp>1?'s':''} to give out. Spend ${S.p.xp>1?'them':'it'} in Tallies before you start the next adventure.</div>` : ''}
    <div class="say">Town is open: sell your finds, visit the temple, shop and prepare spells. Everyone heals and refreshes when you set out again ${ref(195,'p.195')}.</div>
    <div class="row"><button class="btn solid" data-xtown>Head to town →</button><button class="btn" data-xundone>Back to the map</button></div></div>`; }
- if(S.p.boss) return `<div class="xcard xexit"><h3>Final Boss slain!</h3><div class="say">Now get out alive ${ref(105,'p.105')}: walk back through your explored tiles to the start. For each one, roll d6; on a 1, Wandering Monsters attack.</div>
-  <div class="row"><button class="btn solid" data-xback>Walk back through a tile…</button><button class="btn" data-xout>We made it out!</button></div></div>`;
+ if(S.p.boss){ const t = xtile(), atStart = t && t.start;
+  return `<div class="xhome"><b>${atStart ? 'Back at the start' : 'Final Boss slain: head for the exit'}</b><span>${atStart ? 'Tap <b>Leave the dungeon</b> below to finish the adventure.' : 'Walk back to the start through the doors. Each tile you pass through: roll d6, a 1 brings Wandering Monsters.'} ${ref(105,'p.105')}</span></div>`; }
  return ''; }
 
 /* ---------- combat rounds: one action per hero, and the right number of Defense rolls ---------- */
@@ -5364,7 +5389,7 @@ function searchHTML(id){ const st = srch[id] || {}, q = st.q || '', res = findIt
  const own = q.trim() && !CAT.some(r=>r[0].toLowerCase()===q.trim().toLowerCase()) ? `<button class="ires own" data-hid="${id}" data-iown>+ Add “${esc(q.trim())}” as your own item</button>` : '';
  return (q.trim() ? '' : chips) + (rows||own ? `<div class="ireslist">${rows}${own}</div>` : '');
 }
-function sellOf(h, g){ const it = itemInfo(g); if(it && it[4].val){ if(!g.v) return 0; const gem = GEMS.has(gbase(g)); return gem && hasT(h,'Gem Appraiser') ? Math.ceil(g.v*1.3) : gem && h.cls==='Dwarf' ? Math.floor(g.v*1.2) : g.v; } return PRICE[g.n] ? Math.floor(PRICE[g.n]/2) : 0; }
+function sellOf(h, g){ const it = itemInfo(g); if(it && it[4].val){ if(!g.v) return 0; const gem = GEMS.has(gbase(g)); return gem && hasT(h,'Gem Appraiser') ? Math.ceil(g.v*1.3) : gem && h.cls==='Dwarf' ? Math.floor(g.v*1.2) : g.v; } if(it && it[4] && 'sell' in it[4]) return g.v || it[4].sell || 0; return PRICE[g.n] ? Math.floor(PRICE[g.n]/2) : 0; }
 function itemRow(h, g, k){
  const id = h.id, it = itemInfo(g), kind = it ? it[1] : (g.cm ? 'chg' : (g.use ? 'use' : '')), key = id+':'+k, open = openItem===key;
  let pips = '';
@@ -5462,7 +5487,12 @@ function fxHTML(h){
  if(hasT(h,'Berserk Fighting')){ chip('bf', 'Berserk Fighting', fx.bf); chip('bpen', '−1 after Berserk', fx.bpen); }
  return `<div class="ctxline fxline"><span class="lbl">This fight:</span>${chips.join('')}</div>`;
 }
-function eqOpts(h, slot, cur){
+function eqOpts(h, slot, cur){ return eqOpts2(h, slot, cur); }
+function eqOpts2(h, slot, cur){ const items = (h.gear||[]).filter(x=>slotOf(x)===slot), on = worn(h, slot);
+ const mine = items.map(x=>{ const ty = slot==='main'?wType(x):aType(x); return `<option value="g:${gid(x)}"${on===x?' selected':''}>${esc(x.n)}${x.n!==ty?` (${ty})`:''}</option>`; }).join('');
+ const ghost = !on && cur && cur!=='None' ? `<option value="${esc(cur)}" selected>${esc(cur)} (not in pack)</option>` : '';
+ return `<option value="None"${!on && (!cur || cur==='None')?' selected':''}>${slot==='main'?'Unarmed (−2)':'No armor'}</option>${mine}${ghost}`; }
+function eqOptsOld(h, slot, cur){
  const all = slot==='main' ? Object.keys(WEAP) : Object.keys(ARMOR), items = (h.gear||[]).filter(x=>slotOf(x)===slot), on = worn(h, slot);
  const have = new Set(items.map(x=>slot==='main'?wType(x):aType(x)));
  const o = k => `<option value="${k}"${!on && k===cur?' selected':''}>${k==='None' ? (slot==='main'?'Unarmed (−2)':'No armor') : k}</option>`;
@@ -6361,16 +6391,24 @@ function invGroup(h, g){ const it = itemInfo(g), kind = it ? it[1] : (g.cm ? 'ch
 function tileHTML(h, g, k){ const it = itemInfo(g), open = openItem===h.id+':'+k, tag = it && it[6] ? it[6] : '', on = slotOf(g) && isOn(h,g);
  const ch = g.cm ? `<span class="itc">${Array.from({length:Math.min(g.cm,8)},(_,i)=>`<i class="${i<g.ch?'on':''}"></i>`).join('')}${g.cm>8?`<em>${g.ch}/${g.cm}</em>`:''}</span>` : '';
  return `<button class="itile it-${invGroup(h,g)}${open?' open':''}${g.cm&&g.ch<=0?' spent':''}" data-hid="${h.id}" data-iopen="${k}" aria-expanded="${open}"><b>${esc(g.n)}</b>${g.q>1?`<span class="itq">×${g.q}</span>`:''}${on?'<span class="itq">On</span>':''}<small>${esc(g.v ? g.v+'gp' : tag)}</small>${ch}</button>`; }
-function slotHTML(h, slot, label){ const eq = h.eq || eqFor(h.cls), g = worn(h, slot), id = h.id;
+function slotHTML(h, slot, label){ const eq = h.eq || eqFor(h.cls), id = h.id, G = h.gear||[], lg = lightG(h);
+ if(slot==='hook'){ const on = lg && eq.lant==='hook' ? lg : null, k = on ? G.indexOf(on) : -1;
+  const sel = `<select class="slotsel" data-hid="${id}" data-eqlh="hook" aria-label="Lantern hook"><option value="off"${on?'':' selected'}>Empty</option>${G.filter(isLight).map(x=>`<option value="${gid(x)}"${on===x?' selected':''}>${esc(x.n)}</option>`).join('')}</select>`;
+  return `<label class="slot${on?'':' empty'}" data-slotdrop="hook" data-hid="${id}"${on?` data-sdrag="hook" data-sk="${k}"`:''}><span class="lbl">Lantern hook</span><b>${on ? esc(on.n) : 'Empty'}</b><small>${on ? 'Light · hangs on the shield, hand free' : eq.shield ? 'Drop a lantern here' : 'Hangs on a shield: equip one first'}</small>${sel}</label>`; }
+ if(slot==='shield' && lg && eq.lant==='hand'){ const k = G.indexOf(lg);
+  const sel = `<select class="slotsel" data-hid="${id}" data-eqsh aria-label="Off hand"><option value="off">Free hand</option>${G.filter(x=>slotOf(x)==='shield').map(x=>`<option value="g:${gid(x)}">${esc(x.n)}</option>`).join('')}${G.filter(isLight).map(x=>`<option value="l:${gid(x)}"${lg===x?' selected':''}>${esc(x.n)}</option>`).join('')}</select>`;
+  return `<label class="slot" data-slotdrop="shield" data-hid="${id}" data-sdrag="shield" data-sk="${k}"><span class="lbl">${label}</span><b>${esc(lg.n)}</b><small>Light · in hand</small>${sel}</label>`; }
+ const g = worn(h, slot);
  let name, tag = '', empty = false;
  if(slot==='main'){ name = eq.main==='None' ? 'Bare hands' : (g ? g.n : eq.main); const w = WEAP[eq.main]||WEAP.None; tag = eq.main==='None' ? '−2 Attack' : `${sgn(w[0] + (g && MAGIC_W[gbase(g)] ? MAGIC_W[gbase(g)] : 0))} Attack${w[1][0]==='r'?' · ranged':''}${w[1].length>1?' · 2 hands':''}`; empty = eq.main==='None'; }
  else if(slot==='armor'){ name = eq.armor==='None' ? 'No armor' : (g ? g.n : eq.armor); tag = eq.armor==='None' ? '' : `+${(ARMOR[eq.armor]||0) + (g && gbase(g)==='Magic armor' ? (g.mb||1) : g && gbase(g)==='Leafsteel armor' ? 1 : 0)} Defense`; empty = eq.armor==='None'; }
  else { const twoH = (WEAP[eq.main]||WEAP.None)[1].length>1; name = eq.shield && !twoH ? (g ? g.n : 'Shield') : twoH ? 'Both hands busy' : 'Free hand'; tag = eq.shield && !twoH ? `+${1 + (g && gbase(g)==='Magic armor' ? (g.mb||1) : 0)} Defense` : ''; empty = !(eq.shield && !twoH); }
  const notCarried = !empty && slot!=='shield' && !g;
  const sel = slot==='shield'
-  ? `<select class="slotsel" data-hid="${id}" data-eqsh aria-label="Shield"><option value="off"${empty?' selected':''}>No shield</option>${(h.gear||[]).filter(x=>slotOf(x)==='shield').map(x=>`<option value="g:${gid(x)}"${g===x&&!empty?' selected':''}>${esc(x.n)}</option>`).join('')}${(h.gear||[]).some(x=>slotOf(x)==='shield')?'':`<option value="on"${!empty?' selected':''}>Shield (not in pack)</option>`}</select>`
+  ? `<select class="slotsel" data-hid="${id}" data-eqsh aria-label="Off hand"><option value="off"${empty?' selected':''}>${(WEAP[eq.main]||WEAP.None)[1].length>1?'Both hands busy':'Free hand'}</option>${(h.gear||[]).filter(x=>slotOf(x)==='shield').map(x=>`<option value="g:${gid(x)}"${g===x&&!empty?' selected':''}>${esc(x.n)}</option>`).join('')}${!empty && !g ? `<option value="on" selected>Shield (not in pack)</option>` : ''}${(h.gear||[]).filter(isLight).map(x=>`<option value="l:${gid(x)}">${esc(x.n)}</option>`).join('')}</select>`
   : `<select class="slotsel" data-hid="${id}" data-eq="${slot}" aria-label="${label}">${eqOpts(h, slot, slot==='main'?eq.main:eq.armor)}</select>`;
- return `<label class="slot${empty?' empty':''}${notCarried?' warn':''}"><span class="lbl">${label}</span><b>${esc(name)}</b><small>${esc(tag)}${notCarried?' · not in pack':''}</small>${sel}</label>`; }
+ const gk = g && !empty ? (h.gear||[]).indexOf(g) : -1;
+ return `<label class="slot${empty?' empty':''}${notCarried?' warn':''}" data-slotdrop="${slot}" data-hid="${id}"${gk>=0?` data-sdrag="${slot}" data-sk="${gk}"`:''}><span class="lbl">${label}</span><b>${esc(name)}</b><small>${esc(tag)}${notCarried?' · not in pack':''}</small>${sel}</label>`; }
 function purse(h){
  const id = h.id, eq = h.eq || eqFor(h.cls), G = h.gear || [], st = srch[id] || {}, n = G.reduce((t,x)=>t+(x.q||1),0);
  const rings = G.filter(x=>slotOf(x)==='ring');
@@ -6445,10 +6483,11 @@ function loadoutHTML(){
  const hero = `<div class="locol lo-hero"${hc(h)}>
   <div class="lohead"><h2>${esc(who(h))}</h2><span>L${h.lvl} ${esc(h.cls)} · Attack ${tierDie(h)} ${sgn(s.atk)} · Defense ${tierDie(h)} ${sgn(s.def)} · Life ${h.life}/${h.max}</span></div>
   <div class="lolbl">Equipped: what’s in the fight</div>
-  <div class="slots loslots">${loSlot(h,'main','Main hand')}${loSlot(h,'shield','Off hand')}${loSlot(h,'armor','Armor')}${worn4}</div>
+  <div class="slots loslots">${loSlot(h,'main','Main hand')}${loSlot(h,'shield','Off hand')}${loSlot(h,'armor','Armor')}${worn4}${hasHook(h) ? loSlot(h,'hook','Lantern hook') : ''}</div>
+  <div class="lohint">Drag items from the pack onto a slot to equip them, and back onto the pack to take them off.</div>
   ${kind}${limits}
   <div class="lolbl losheet">Full sheet</div>${card(h, true)}</div>`;
- const pack = G.map((g,k)=>[g,k]).filter(([g])=>!(slotOf(g) && isOn(h,g)) && slotOf(g)!=='ring');
+ const lgH = lightG(h), pack = G.map((g,k)=>[g,k]).filter(([g])=>!(slotOf(g) && isOn(h,g)) && slotOf(g)!=='ring' && g!==lgH);
  const n = pack.reduce((t,[g])=>t+(g.q||1),0), st = srch[id] || {};
  const pad = Math.max(0, (pack.length<=6 ? 6 : Math.ceil(pack.length/3)*3) - pack.length);
  const ok = openItem.startsWith(id+':') ? +openItem.split(':')[1] : -1, og = ok>=0 ? G[ok] : null;
@@ -6456,7 +6495,8 @@ function loadoutHTML(){
  const panel = og ? `<div class="lopanel"${hc(h)}>${(()=>{ const sv = openItem; openItem = loEdit ? sv : ''; const r = itemRow(h, og, ok).replace(/data-iopen=/g,'data-iedit='); openItem = sv; return r; })()}
    <div class="row logive"><span class="lolbl">Give to</span>${others.map(x=>`<button class="lgv hcx" data-hid="${id}" data-igive="${ok}" data-to="${x.id}"${hc(x)}${armorBlock(h, ok, x.id)?' data-nob="1"':''}${x.life<=0?' disabled':''}>${esc(who(x))}</button>`).join('')}<button class="lgv ldrop" data-hid="${id}" data-gsell="${ok}">${sellOf(h,og)?`Sell ${sellOf(h,og)}gp`:'Drop'}</button></div>
    ${og.q>1 ? `<div class="lohint">Gives one at a time (×${og.q} here).</div>` : ''}</div>` : `<div class="lopanel idle"><div class="lohint">Tap an item to see what it does, use it, equip it or hand it to someone. You can also drag it onto a name on the left.</div></div>`;
- const packCol = `<div class="locol lo-pack">
+ const custom = `<div class="row locust"><label class="btn sm lcbtn">+ Custom item<select data-hid="${id}" data-custom aria-label="Add a custom item"><option value="" selected>Pick a type…</option><optgroup label="Weapons">${Object.keys(WEAP).filter(x=>x!=='None').map(x=>`<option>${esc(x)}</option>`).join('')}</optgroup><optgroup label="Armor and off hand">${Object.keys(ARMOR).filter(x=>x!=='None').concat(['Shield','Lantern','Lantern hook']).map(x=>`<option>${esc(x)}</option>`).join('')}</optgroup></select></label><span class="lbl">adds one to the pack, free</span></div>`;
+ const packCol = `<div class="locol lo-pack" data-packdrop="${id}">
   <div class="lophd"><b>Pack</b><span>${n} item${n===1?'':'s'}</span><button class="btn sm blue" data-hid="${id}" data-shop>${ico('shop')}Shop</button></div>
   <div class="goldrow">
    <span class="seg"><button data-hid="${id}" data-gd="-10" aria-label="Minus 10 gold">−10</button><button data-hid="${id}" data-gd="-1" aria-label="Minus 1 gold">−1</button></span>
@@ -6468,6 +6508,7 @@ function loadoutHTML(){
   ${!G.length && START_GEAR[h.cls] ? `<div class="row"><button class="btn sm" data-hid="${id}" data-sgear>+ Starting gear</button><span class="lbl">${START_GEAR[h.cls].join(', ')} · free</span></div>` : ''}
   <div class="row"><button class="btn sm${st.open?' solid':''}" data-hid="${id}" data-iadd aria-expanded="${!!st.open}">${st.open?'Done adding':'+ Add item'}</button></div>
   ${st.open ? `<div class="isearch"><input type="search" data-hid="${id}" data-gadd value="${esc(st.q||'')}" placeholder="Search items (fireball, potion, rope…)" enterkeyhint="search" autocomplete="off" aria-label="Search items"><div id="isr-${id}">${searchHTML(id)}</div></div>` : ''}
+  ${custom}
   ${panel}</div>`;
  return `<div class="lowrap">${party}${hero}${packCol}</div>`; }
 /* hand an item to another hero (one from a stack) */
@@ -6481,18 +6522,41 @@ function giveItem(h, k, to){ const g = (h.gear||[])[k], t = byId(to); if(!g || !
  let tail = '';
  if(same) same.q = (same.q||1) + 1; else { t.gear.push(moved); tail = autoEquip(t, moved) || ''; }
  return `${who(h)} gives the ${moved.n} to ${who(t)}${tail}`; }
-document.addEventListener('pointerdown', e=>{ const tl = e.target.closest('.lot[data-itile]'); if(!tl || e.target.closest('select,input')) return;
- invDrag = {k:+tl.dataset.itile, hid:tl.dataset.hid, x:e.clientX, y:e.clientY, el:tl, ghost:null, over:null}; });
+document.addEventListener('pointerdown', e=>{ if(e.target.closest('input')) return;
+ const st = e.target.closest('.lot[data-stile]'); if(st){ invDrag = {k:+st.dataset.stile, hid:'', x:e.clientX, y:e.clientY, el:st, ghost:null, over:null, from:'stash'}; return; }
+ const tl = e.target.closest('.lot[data-itile]'); if(tl && !e.target.closest('select')){ invDrag = {k:+tl.dataset.itile, hid:tl.dataset.hid, x:e.clientX, y:e.clientY, el:tl, ghost:null, over:null, from:'pack'}; return; }
+ const sl = e.target.closest('.loslots [data-sdrag], .shslots [data-sdrag]'); if(sl) invDrag = {k:+sl.dataset.sk, hid:sl.dataset.hid, x:e.clientX, y:e.clientY, el:sl, ghost:null, over:null, from:sl.dataset.sdrag}; });
+/* equip an item into a slot by dragging; returns a log line or {err} */
+function putIn(h, g, slot){ if(!g) return {err:'Nothing to equip'};
+ if(slot==='hook' || (slot==='shield' && isLight(g))){ if(!isLight(g)) return {err:'Only a lantern or torch hangs on the hook'}; return lightOn(h, g, slot==='hook' ? 'hook' : 'hand'); }
+ const sl = slotOf(g); if(sl!==slot) return {err:`The ${g.n} doesn’t go in that slot`};
+ if(h.cls==='Barbarian' && ((ITEMS[g.n]||[])[7]||{}).magic) return {err:`${g.n} is magic: barbarians carry it but won’t use it (p.99)`};
+ if(g.lvl && h.lvl < g.lvl) return {err:`${g.n} is item level ${g.lvl}: ${who(h)} can use it from L${g.lvl}`};
+ if(slot==='shield' && twoHanded(h)) return {err:`${who(h)}’s hands are both on the ${h.eq.main.toLowerCase()}`};
+ if(isOn(h, g)) return {err:''}; return equip(h, g) || `${who(h)}: ${g.n}`; }
+function takeOut(h, slot, g){ if(slot==='hook' || (slot==='shield' && h.eq && h.eq.lant==='hand' && lightG(h)===g)) return lightOff(h) || null; return g && isOn(h, g) ? unequip(h, g) : null; }
 document.addEventListener('pointermove', e=>{ const D = invDrag; if(!D) return;
  if(!D.ghost){ if(Math.hypot(e.clientX-D.x, e.clientY-D.y) < 10) return; D.ghost = D.el.cloneNode(true); D.ghost.classList.add('loghost'); D.ghost.style.width = D.el.offsetWidth+'px'; document.body.appendChild(D.ghost); D.el.classList.add('lifted'); }
  e.preventDefault(); D.ghost.style.transform = `translate(${e.clientX-40}px,${e.clientY-30}px)`;
- const el = document.elementFromPoint(e.clientX, e.clientY), row = el && el.closest('[data-gdrop]');
- const ok = row && row.dataset.gdrop!==D.hid ? row : null, no = ok && armorBlock(byId(D.hid), D.k, ok.dataset.gdrop);
+ const el = document.elementFromPoint(e.clientX, e.clientY), row = el && el.closest('[data-gdrop],[data-slotdrop],[data-packdrop],[data-stashdrop]');
+ let ok = null, no = false;
+ if(D.from==='stash'){ if(row && row.dataset.gdrop!==undefined) ok = row; }
+ else if(row && row.dataset.stashdrop!==undefined){ if(D.from==='pack' || D.from==='main' || D.from==='armor' || D.from==='shield') ok = row; }
+ else if(row && row.dataset.gdrop!==undefined){ if(row.dataset.gdrop!==D.hid){ ok = row; no = !!armorBlock(byId(D.hid), D.k, row.dataset.gdrop); } }
+ else if(row && row.dataset.slotdrop!==undefined){ if(row.dataset.hid===D.hid && row.dataset.slotdrop!==D.from){ const h0 = byId(D.hid), g0 = h0 && (h0.gear||[])[D.k], sd = row.dataset.slotdrop; ok = row; no = !g0 || !((sd==='hook' || (sd==='shield' && isLight(g0))) ? isLight(g0) : slotOf(g0)===sd); } }
+ else if(row && row.dataset.packdrop!==undefined){ if(row.dataset.packdrop===D.hid && D.from!=='pack') ok = row; }
  if(D.over && D.over!==ok) D.over.classList.remove('dropon','dropno'); if(ok){ ok.classList.toggle('dropon', !no); ok.classList.toggle('dropno', !!no); } D.over = ok; }, {passive:false});
 const invEnd = e=>{ const D = invDrag; if(!D) return; invDrag = null; if(!D.ghost) return;
  D.ghost.remove(); D.el.classList.remove('lifted'); if(D.over) D.over.classList.remove('dropon','dropno');
  const sw = ev=>{ ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener('click', sw, {capture:true, once:true}); setTimeout(()=>document.removeEventListener('click', sw, {capture:true}), 60);
- if(D.over && e.type==='pointerup'){ const h = byId(D.hid), msg = h && giveItem(h, D.k, D.over.dataset.gdrop); if(msg){ vib(); render(); commit(msg); } } };
+ if(D.over && e.type==='pointerup' && D.from==='stash'){ const r = stashTake(D.k, byId(D.over.dataset.gdrop)); if(r && r.err){ note(r.err); vib(); return; } if(r){ vib(); render(); commit(r); } return; }
+ if(D.over && e.type==='pointerup' && D.over.dataset.stashdrop!==undefined){ const h = byId(D.hid), r = h && stashPut(h, D.k); if(r && r.err){ note(r.err); vib(); return; } if(r){ shopSel = -1; vib(); render(); commit(r); } return; }
+ if(D.over && e.type==='pointerup'){ const h = byId(D.hid), O = D.over.dataset; if(!h) return;
+  if(O.gdrop!==undefined){ const msg = giveItem(h, D.k, O.gdrop); if(msg){ vib(); render(); commit(msg); } return; }
+  const g = (h.gear||[])[D.k];
+  if(O.slotdrop!==undefined){ if(D.from!=='pack' && D.from!=='shield' && D.from!=='hook' && D.from!==O.slotdrop){ /* weapon/armor slots don't swap */ }
+   const r = putIn(h, g, O.slotdrop); if(r && r.err!==undefined){ if(r.err){ note(r.err); vib(); } render(); return; } if(r){ vib(); render(); commit(r); } return; }
+  if(O.packdrop!==undefined){ const m = takeOut(h, D.from, g); if(m){ vib(); render(); commit(m); } else render(); return; } } };
 document.addEventListener('pointerup', invEnd); document.addEventListener('pointercancel', invEnd);
 
 /* ===== v9.2: Explore on a landscape tablet: the party sits on the right (Life, spells, uses, ammo); the book slides in over it ===== */
@@ -7373,7 +7437,7 @@ function townClick(b){ const d = b.dataset, X = xs();
  else if(d.tgem){ const h = byId(d.tgem); let left = 10, sum = 0; gemsOf(h).sort((a,b)=>(b.v||0)-(a.v||0)).forEach(g=>{ let q = g.q===undefined ? 1 : g.q; while(left>0 && q>0){ sum += g.v||0; left--; q--; } g.q = q; }); h.gear = h.gear.filter(g=>(g.q===undefined || g.q>0)); const j = addGear(h,'Jewelry'); j.v = Math.floor(sum*1.5); h.gemDone = true; m = `${who(h)}: jewelry made from 10 gems, worth ${j.v}gp`; }
  else if(d.tlvl!==undefined){ X.slowLv = true; if(d.tlvl){ const h = byId(d.tlvl); setLevel(h, h.lvl+1); m = `${who(h)} reaches level ${h.lvl} (Slow and Sure)`; } else m = 'No level this time'; }
  else if('tout' in d){ if(X.done){ { const H = hire(); H.ret.slice().forEach(r=>{ const h = byId(r.hid); if(!r.paid || !h || h.life<=0) retDrop(r); }); H.ret.forEach(r=>{ r.paid = false; r.st = false; }); H.act = (H.pro||[]).slice(); H.pro = []; delete H.used; if(H.alch) H.alch.out = true; if(S.xpThisAdv) S.heroes.forEach(h=>h.trained = false); S.xpThisAdv = false; S.heroes.forEach(h=>h.confessed = false); }
-  S.heroes.forEach(h=>{ if(h.dietBoost){ h.max = Math.max(1, h.max-1); h.dietBoost = false; } h.blessOn = !!h.blessPaid; h.blessPaid = false; }); const keep = S.heroes.map(h=>h.dietPaid), dead = S.heroes.map(h=>h.life<=0), kuk = S.heroes.map(h=>h.cls==='Kukla' && !h.repaired ? h.life : -1); S.heroes.forEach(h=>{ if(h.slots) h.slots = h.slots.filter(x=>!x.temp); }); exploreClick({xnext:''}); S.heroes.forEach((h,i)=>{ if(dead[i]) h.life = 0; if(kuk[i]>=0 && !dead[i]) h.life = kuk[i]; h.repaired = false; h.tithed = false; }); S.p.fall = S.heroes.filter(fallen).map(h=>h.id); S.heroes.forEach((h,i)=>{ h.dietPaid = false; if(keep[i] && !dead[i]){ h.max += 1; h.life = h.max; h.dietBoost = true; } }); m = 'Set out: everyone healed and refreshed'; }
+  petBury(); S.heroes.forEach(h=>{ if(h.dietBoost){ h.max = Math.max(1, h.max-1); h.dietBoost = false; } h.blessOn = !!h.blessPaid; h.blessPaid = false; }); const keep = S.heroes.map(h=>h.dietPaid), dead = S.heroes.map(h=>h.life<=0), kuk = S.heroes.map(h=>h.cls==='Kukla' && !h.repaired ? h.life : -1); S.heroes.forEach(h=>{ if(h.slots) h.slots = h.slots.filter(x=>!x.temp); }); exploreClick({xnext:''}); S.heroes.forEach((h,i)=>{ if(dead[i]) h.life = 0; if(kuk[i]>=0 && !dead[i]) h.life = kuk[i]; h.repaired = false; h.tithed = false; }); S.p.fall = S.heroes.filter(fallen).map(h=>h.id); S.heroes.forEach((h,i)=>{ h.dietPaid = false; if(keep[i] && !dead[i]){ h.max += 1; h.life = h.max; h.dietBoost = true; } }); m = 'Set out: everyone healed and refreshed'; }
   poolOut(); townStep = 'sell'; K.store.set('townstep', townStep); sub = 'explore'; K.store.set('psub', sub); K.setView('play'); render(); if(m) commit(m); return; }
  else return;
  vib(); render(); commit(m); }
@@ -7588,7 +7652,7 @@ function handle(b, d, h){
   const paid = payParty(1000, h); if(d.res==='ok'){ { const c = miles(h).find(q=>!q.done && q.k==='thr'); if(c) c.n = (c.n||0)+1; } h.life = h.max; h.cond = {}; h.mad = 0; return `${nm} is resurrected (${paid}gp paid): full Life, afflictions removed`; } h.notes = (h.notes ? h.notes + '\n' : '') + 'Resurrection failed: lost forever.'; return `The ritual failed (${paid}gp spent): ${nm} is lost forever. Replace them with a new L1 hero.`; }
  /* hero */
  if(d.heart){ const k = +d.heart; h.life = (h.life===k) ? k-1 : k; return `${nm} Life ${h.life}/${h.max}`; }
- if(d.ld){ h.life = clamp(h.life + +d.ld, 0, h.max); return `${nm} Life ${h.life}/${h.max}`; }
+ if(d.ld){ h.life = clamp(h.life + +d.ld, 0, h.max); if(isPet(h) && h.life<=0 && !(S.enc && (S.enc.g||[]).length)){ petBury(); return `${nm} died: the pet is gone (buy another in Town)`; } return `${nm} Life ${h.life}/${h.max}`; }
  if(d.md){ h.max = clamp(h.max + +d.md, 1, 30); h.auto = false; h.life = Math.min(h.life, h.max); return `${nm} max Life ${h.max}`; }
  if(d.lv){ setLevel(h, h.lvl + +d.lv); return `${nm} level ${h.lvl}`; }
  if(d.cls){ if(d.cls===h.cls) return undefined; const nh = mkHero(d.cls, h.name); nh.id = h.id; setLevel(nh, h.lvl); nh.life = nh.max; ['gold','goldSet','notes','gear','color'].forEach(k=>nh[k]=h[k]); S.heroes[S.heroes.indexOf(h)] = nh; return `${nm} is now a ${d.cls}: Life set to ${nh.max}, traits cleared`; }
@@ -7725,6 +7789,10 @@ party.addEventListener('change', e=>{ { const t0 = e.target; if(modChange(t0, t0
  if(d.iwt!==undefined||d.imt!==undefined||d.imb!==undefined){ const k = +(d.iwt??d.imt??d.imb), g = h.gear[k], was = isOn(h,g);
   if(d.iwt!==undefined) g.wt = t.value; if(d.imt!==undefined) g.mt = t.value; if(d.imb!==undefined) g.mb = +t.value;
   if(was && slotOf(g)!=='ring') equip(h, g); render(); commit(`${g.n}: ${t.value.length>2?t.value:'+'+t.value}`); return; }
+ if('custom' in d && h && t.value){ const n = t.value; h.gear = h.gear || []; const g = addGear(h, n); const tail = autoEquip(h, g) || ''; render(); commit(`${who(h)}: custom ${n.toLowerCase()} added${tail}`); return; }
+ if('eqlh' in d && h){ if(t.value==='off'){ const m = lightOff(h); render(); commit(m || `${who(h)}: lantern hook empty`); return; } const g = (h.gear||[]).find(x=>gid(x)===t.value); if(!g) return; const r = lightOn(h, g, 'hook'); if(r.err){ note(r.err); vib(); render(); return; } render(); commit(r); return; }
+ if('eqsh' in d && h && String(t.value).startsWith('l:')){ const g = (h.gear||[]).find(x=>gid(x)===t.value.slice(2)); if(!g) return; const r = lightOn(h, g, 'hand'); if(r.err){ note(r.err); vib(); render(); return; } render(); commit(r); return; }
+ if('eqsh' in d && h && t.value==='off' && h.eq && h.eq.lant==='hand' && lightG(h)){ const m = lightOff(h); render(); commit(m); return; }
  if('eqsh' in d && h){ h.eq = h.eq || eqFor(h.cls); if(t.value==='off'){ h.eq.shield = false; delete h.eq.sid; } else if(t.value==='on'){ h.eq.shield = true; delete h.eq.sid; } else { const g = (h.gear||[]).find(x=>gid(x)===t.value.slice(2)); if(g) equip(h, g); } render(); commit(`${who(h)}: ${h.eq.shield ? 'shield up' : 'no shield'}`); return; }
  if(d.eq && t.value && t.value.startsWith('g:')){ const g = (h.gear||[]).find(x=>gid(x)===t.value.slice(2)); if(g){ const m = equip(h, g); render(); commit(m || `${who(h)}: ${g.n}`); } return; }
  if(d.eq){ h.eq = h.eq || eqFor(h.cls); delete h.eq[ID_OF[d.eq]]; h.eq[d.eq] = t.type==='checkbox' ? t.checked : t.value; render(); commit(`${who(h)}: ${d.eq==='shield' ? (t.checked?'shield on':'no shield') : t.value}`); return; }
@@ -8270,6 +8338,21 @@ const CATFALL = ['#2EC4B6','#E05AC8','#F4C430','#C9A26B','#8FA3BF'];
 function catCol(cat, i){ const m = CATCOL.find(([rx])=>rx.test(cat)); return m ? m[1] : CATFALL[i % CATFALL.length]; }
 /* v11: the buyer's equipped gear and pack, as on the Party tab; drag a pack item onto a name above to hand it over */
 let shopSel = -1;
+/* v11.14: the town stash (S.stash): gear kept between adventures, reached only in Town */
+function stashPut(h, k){ const g = (h.gear||[])[k]; if(!g) return null; if(petKind(g)) return {err:'Animals can’t go in the stash'};
+ const was = isOn(h, g); h.gear.splice(k, 1); afterRemove(h, g, was); S.stash = S.stash || [];
+ const it = itemInfo(g), same = !g.cm && !g.note && !(it && (it[1]==='chg' || it[4].val)) ? S.stash.find(x=>x.n===g.n && !x.cm && !x.note) : null;
+ if(same) same.q = (same.q||1) + (g.q||1); else S.stash.push(g);
+ return `${who(h)} put ${g.n}${g.q>1?` ×${g.q}`:''} in the stash`; }
+function stashTake(i, h){ const g = (S.stash||[])[i]; if(!g || !h) return null;
+ if((h.mad||0)>0) return {err:'A hero with Madness is paranoid: no swapping equipment (p.113)'};
+ if(h.cls==='Barbarian' && isMagic(g)) return {err:'Barbarians won’t carry magic items, potions or scrolls (p.99)'};
+ S.stash.splice(i, 1); h.gear = h.gear || []; h.gear.push(g); return `${who(h)} took ${g.n}${g.q>1?` ×${g.q}`:''} from the stash`; }
+function stashHTML(h){ const T = S.stash || [], n = T.reduce((a,g)=>a+(g.q||1),0), sv = openItem; openItem = '';
+ const tiles = T.map((g,i)=>loTile(h, g, i).replace(/data-iopen="\d+" data-itile="\d+"/, `data-stile="${i}"`)).join(''); openItem = sv;
+ return `<div class="shave shstash" data-stashdrop="1"><h3>Stash</h3><div class="lolbl">Kept in town between adventures · ${n} item${n===1?'':'s'}</div>
+  ${T.length ? `<div class="lotiles">${tiles}</div>` : '<p class="hint">Empty.</p>'}
+  <div class="lohint">Drag a pack item here (or tap it and choose Put in stash). Tap a stash item to give it to ${esc(who(h))}, or drag it onto a name under “Buying for”.</div></div>`; }
 function shopPackHTML(h){ const G = h.gear||[], eq = h.eq || eqFor(h.cls);
  const onIt = sl => G.find(x=>slotOf(x)===sl && isOn(h,x));
  const box = (sl, lab, fall) => { const it = onIt(sl), nm = it ? it.n : fall; return `<div class="slot${nm?'':' empty'}"><span class="lbl">${lab}</span><b>${esc(nm || 'Empty')}</b></div>`; };
@@ -8282,7 +8365,7 @@ function shopPackHTML(h){ const G = h.gear||[], eq = h.eq || eqFor(h.cls);
  const n = pack.reduce((t,[g])=>t+(g.q||1),0), sg = shopSel>=0 ? G[shopSel] : null, it = sg && itemInfo(sg), sp = sg ? sellOf(h,sg) : 0;
  const others = S.heroes.filter(x=>x.id!==h.id && !isPet(x));
  const panel = sg ? `<div class="spanel"><b>${esc(sg.n)}${sg.q>1?` ×${sg.q}`:''}</b>${it && it[0] ? `<div class="say">${esc(it[0])}</div>` : ''}
-   <div class="row"><button class="btn sm" data-ssell="${shopSel}">${sp?`Sell ${sp}gp`:'Drop'}</button>${others.map(x=>`<button class="btn sm hcx" data-sgive="${shopSel}" data-to="${x.id}"${hc(x)}${x.life<=0?' disabled':''}>Give to ${esc(who(x))}</button>`).join('')}</div></div>` : '';
+   <div class="row"><button class="btn sm" data-ssell="${shopSel}">${sp?`Sell ${sp}gp`:'Drop'}</button><button class="btn sm" data-sstash="${shopSel}">Put in stash</button>${others.map(x=>`<button class="btn sm hcx" data-sgive="${shopSel}" data-to="${x.id}"${hc(x)}${x.life<=0?' disabled':''}>Give to ${esc(who(x))}</button>`).join('')}</div></div>` : '';
  return `<div class="shave shpack hcx"${hc(h)}><h3>${esc(who(h))}</h3>
   <div class="lolbl">Equipped</div>
   <div class="slots shslots">${box('main','Main hand', eq.main && eq.main!=='None' ? eq.main : '')}${box('shield','Off hand', '')}${box('armor','Armor', eq.armor && eq.armor!=='None' ? eq.armor : '')}${rings.length ? `<div class="slot"><span class="lbl">Ring / worn</span><b>${esc(rings.map(r=>r.n).join(', '))}</b></div>` : ''}</div>
@@ -8301,6 +8384,7 @@ function shopStep(el){
   <h2>Buying for</h2><div class="buyers">${buyers}</div>
   ${bigPurse(`Pooled in town ${ref(81,'p.81')}. What you buy goes to ${esc(who(h))}.`)}
   ${shopPackHTML(h)}
+  ${stashHTML(h)}
   <h2>Who carries what</h2><p class="hint">Use “give…” to hand an item to another hero, or sell it.</p>${carry}
   </div><div class="scol scat"><h2>Equipment</h2>
   <nav class="scnav" aria-label="Jump to a category" style="--sccols:${Math.ceil(SHOP.length / Math.ceil(SHOP.length/4))}">${SHOP.map(([cat],ci)=>`<button class="scjump" data-shcat="${ci}" style="--cc:${catCol(cat,ci)}">${esc(cat)}</button>`).join('')}</nav>
@@ -8312,6 +8396,8 @@ function shopStep(el){
 $('shopPane').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b || b.classList.contains('ref')) return;
  townClick(b);
  if(b.dataset.buyer){ shopFor = b.dataset.buyer; shopSel = -1; renderShop(); return; }
+ if(b.dataset.sstash!==undefined){ const h = byId(shopFor), r = h && stashPut(h, +b.dataset.sstash); if(r && r.err){ note(r.err); return; } if(r){ shopSel = -1; vib(); render(); commit(r); } return; }
+ if(b.dataset.stile!==undefined){ const h = byId(shopFor), r = stashTake(+b.dataset.stile, h); if(r && r.err){ note(r.err); return; } if(r){ vib(); render(); commit(r); } return; }
  if(b.dataset.ssel!==undefined){ const k = +b.dataset.ssel; shopSel = shopSel===k ? -1 : k; renderShop(); return; }
  if(b.dataset.sgive!==undefined){ const h = byId(shopFor), msg = h && giveItem(h, +b.dataset.sgive, b.dataset.to); if(msg){ shopSel = -1; vib(); render(); commit(msg); } return; }
  if(b.dataset.ssell!==undefined){ const h = byId(shopFor), k = +b.dataset.ssell, gg = h && h.gear[k]; if(!gg) return; const pr = sellOf(h, gg), was = isOn(h, gg);
@@ -8392,7 +8478,8 @@ function modReg(def){ modMonReg(def); const X = K.store.get('xreg', {items:{}, w
  Object.entries(def.weapons||{}).forEach(([n,w])=>{ X.weap[n] = w; });
  K.store.set('xreg', X); xregApply(X); }
 function xregApply(X){ X = X || K.store.get('xreg', null); if(!X) return;
- Object.values(X.items||{}).forEach(r=>{ ITEMS[r[0]] = [r[4]||'', r[5]||'', r[6]||0, r[2]||0, Object.assign({val:1}, r[7]||{}), r[1]||'Mod', r[3]||'']; if(r[7] && r[7].magic) MAGICAL.add(r[0]); });
+ Object.values(X.items||{}).forEach(r=>{ const cat = r[1]||'Mod', tre = /treasure|gem|jewel|valuable|art/i.test(cat) ? 1 : 0; /* v11.14: boss gear, relics and catalog gear are equipment, not treasure (Sell all treasure skips them) */
+  ITEMS[r[0]] = [r[4]||'', r[5]||'', r[6]||0, r[2]||0, Object.assign({val:tre}, r[7]||{}), cat, r[3]||'']; if(r[7] && r[7].magic) MAGICAL.add(r[0]); });
  Object.entries(X.weap||{}).forEach(([n,w])=>{ WEAP[n] = w; }); }
 /* monsters a mod adds (Custom Monsters): rows join the dungeon foe lists, their d20 slots fill only while the mod is on */
 var MODMON = new Map();
